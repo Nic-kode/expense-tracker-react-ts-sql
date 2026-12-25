@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+.selected {
+  @apply bg-blue-500/30  border-white/20;
+}
