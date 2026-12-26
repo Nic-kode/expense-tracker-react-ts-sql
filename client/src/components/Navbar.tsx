@@ -13,7 +13,7 @@ const Navbar = () => {
   return (
     <>
       {/* Big Screens */}
-      <nav className="space-y-4 p-3 bg-black/20 border-r border-white/10 hidden lg:block">
+      <nav className="hidden lg:block sticky top-0 h-screen space-y-4 p-3 bg-black/20 border-r border-white/10">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-wider bg-linear-90 from-blue-400 to-blue-200 bg-clip-text text-transparent">
             Expense Tracker

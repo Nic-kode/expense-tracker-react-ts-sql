@@ -10,8 +10,13 @@
   @apply bg-blue-500/20  border-white/10;
 }
 
-.dashboard-grid {
-  @apply grid
+@layer components {
+  .card {
+    @apply p-5 bg-slate-900 border-2 shadow-2xl border-white/10 rounded-xl;
+  }
+
+  .dashboard-grid {
+    @apply grid
     gap-2
     grid-cols-1
     sm:grid-cols-2
@@ -19,10 +24,83 @@
     [grid-template-areas:'a'_'b'_'c'_'d'_'e'_'f'_'g']
     sm:[grid-template-areas:'a_b'_'c_d'_'e_e'_'f_f'_'g_g']
     lg:[grid-template-areas:'a_b_c_d'_'e_e_f_f'_'g_g_g_g'];
+  }
+
+  .button-primary {
+    @apply bg-blue-400/80 active:scale-95 hover:bg-blue-800 transition-all rounded-full py-2 px-4 border-b-2 border-blue-800;
+  }
+
+  .button-cross {
+    @apply w-0 flex justify-cocenter items-center text-red-400
+  hover:text-red-800 cursor-pointer opacity-0
+  group-hover:opacity-100 group-hover:w-10
+  transition-all duration-300;
+  }
+
+  @media (max-width: 768px) {
+    .button-cross {
+      @apply group-hover:opacity-0 group-hover:w-0;
+    }
+
+    .button-cross.show-cross {
+      @apply opacity-100 w-10;
+    }
+  }
 }
 
-@layer components {
-  .card {
-    @apply p-5 bg-slate-900 border-2 shadow-2xl border-white/10 rounded-xl;
+.income-grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-areas:
+    "a"
+    "b"
+    "c"
+    "d"
+    "e"
+    "f"
+    "g"
+    "h"
+    "i";
+}
+
+@media (min-width: 640px) {
+  .income-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "a b"
+      "c d"
+      "e e"
+      "f f"
+      "g g"
+      "h h"
+      "i i";
   }
+}
+
+@media (min-width: 1024px) {
+  .income-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "a b c d"
+      "e e e e"
+      "f f f f"
+      "g g g g"
+      "h h i i";
+  }
+}
+
+@media (min-width: 1300px) {
+  .income-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "a b c d"
+      "e e f f"
+      "g g g g"
+      "h h i i";
+  }
+}
+
+button {
+  cursor: pointer;
 }

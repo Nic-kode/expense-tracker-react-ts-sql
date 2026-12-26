@@ -5,6 +5,7 @@ import {
   LucideChevronRight,
   LucideDollarSign,
   LucidePiggyBank,
+  LucideRotateCwClock,
   LucideTrendingDown,
   LucideTrendingUp,
 } from "lucide-react";
@@ -14,7 +15,7 @@ import { PieChart } from "./PieChart";
 const Dashboard = () => {
   const [isSelectedAllTime, setIsSelectedAllTime] = useState<boolean>(false);
   return (
-    <div className="flex flex-col pb-50">
+    <div className="flex flex-col">
       {/* Top */}
       <div className="flex flex-col md:flex-row justify-between gap-4 items-center">
         <div className="text-center md:text-left">
@@ -86,8 +87,8 @@ const Dashboard = () => {
             <LucidePiggyBank />
           </div>
           <p className="tracking-wider text-gray-400">Net Savings</p>
-          <p className="font-semibold text-xl text-gray-300">
-            $<span className="text-2xl">1000</span>
+          <p className="font-semibold text-xl text-green-400">
+            $<span className="text-2xl 0">1000</span>
           </p>
         </div>
 
@@ -96,7 +97,7 @@ const Dashboard = () => {
           <div className="bg-yellow-500/15 p-3 text-yellow-300 rounded-xl w-fit">
             <LucideDollarSign />
           </div>
-          <p className="tracking-wider text-gray-400">Net Savings</p>
+          <p className="tracking-wider text-gray-400">Savings rate</p>
           <p className="font-semibold text-xl text-gray-300">
             <span className="text-2xl">66.6</span>%
           </p>
@@ -105,7 +106,7 @@ const Dashboard = () => {
         {/* Expenses chart */}
         <div className="[grid-area:e] card space-y-2">
           <div className="flex items-center gap-2">
-            <div className="bg-purple-500/15 p-3 text-purple-300 rounded-xl w-fit">
+            <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
               <LucideChartPie />
             </div>
             <p className="tracking-wider font-semibold text-gray-200">
@@ -120,7 +121,7 @@ const Dashboard = () => {
         {/* Budgets */}
         <div className="[grid-area:f] card space-y-2">
           <div className="flex items-center gap-2">
-            <div className="bg-purple-500/15 p-3 text-purple-300 rounded-xl w-fit">
+            <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
               <LucideCalculator />
             </div>
             <p className="tracking-wider font-semibold text-gray-200">
@@ -145,6 +146,9 @@ const Dashboard = () => {
         {/* Recent Transactions */}
         <div className="[grid-area:g] card p-0 space-y-2">
           <div className="flex items-center gap-2 border-b border-white/10 p-5">
+            <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
+              <LucideRotateCwClock />
+            </div>
             <p className="tracking-wider font-semibold text-gray-200">
               Recent Transactions
             </p>
