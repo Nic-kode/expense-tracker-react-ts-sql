@@ -1,4 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+
 @import "tailwindcss";
+
+@theme {
+  --font-inter: "Inter", "sans-serif";
+}
 
 .selected {
   @apply bg-blue-500/20  border-white/10;
@@ -10,7 +16,13 @@
     grid-cols-1
     sm:grid-cols-2
     lg:grid-cols-4
-    [grid-template-areas:'a'_'b'_'c'_'d']
-    sm:[grid-template-areas:'a_b'_'c_d']
-    lg:[grid-template-areas:'a_b_c_d'];
+    [grid-template-areas:'a'_'b'_'c'_'d'_'e'_'f'_'g']
+    sm:[grid-template-areas:'a_b'_'c_d'_'e_e'_'f_f'_'g_g']
+    lg:[grid-template-areas:'a_b_c_d'_'e_e_f_f'_'g_g_g_g'];
+}
+
+@layer components {
+  .card {
+    @apply p-5 bg-slate-900 border-2 shadow-2xl border-white/10 rounded-xl;
+  }
 }

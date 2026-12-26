@@ -1,4 +1,6 @@
 import {
+  LucideCalculator,
+  LucideChartPie,
   LucideChevronLeft,
   LucideChevronRight,
   LucideDollarSign,
@@ -7,15 +9,16 @@ import {
   LucideTrendingUp,
 } from "lucide-react";
 import { useState } from "react";
+import { PieChart } from "./PieChart";
 
 const Dashboard = () => {
   const [isSelectedAllTime, setIsSelectedAllTime] = useState<boolean>(false);
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col pb-50">
       {/* Top */}
-      <div className="flex flex-col sm:flex-row justify-between gap-4 items-center">
-        <div>
-          <h1 className="text-xl font-bold">Financial Dashboard</h1>
+      <div className="flex flex-col md:flex-row justify-between gap-4 items-center">
+        <div className="text-center md:text-left">
+          <h1 className="text-2xl font-bold">Financial Dashboard</h1>
           <p className="text-gray-400">
             Overview for <span>All time</span>
           </p>
@@ -29,7 +32,7 @@ const Dashboard = () => {
           </div>
           <div className="grid grid-cols-[1fr_auto_1fr] gap-3 text-gray-400 p-1.5">
             <div
-              className={`text-center whitespace-nowrap transition-all cursor-pointer py-1 px-2 border border-transparent rounded ${
+              className={`text-center whitespace-nowrap transition-all cursor-pointer py-1 px-2 border border-transparent rounded hover:text-white ${
                 isSelectedAllTime
                   ? ""
                   : "bg-blue-500/20 shadow-sm border-white/10 text-white"
@@ -41,7 +44,7 @@ const Dashboard = () => {
             <div className="border-l border-white/10" />
 
             <div
-              className={`text-center whitespace-nowrap transition-all cursor-pointer py-1 px-2 border border-transparent rounded ${
+              className={`text-center whitespace-nowrap transition-all cursor-pointer py-1 px-2 border border-transparent rounded hover:text-white ${
                 isSelectedAllTime
                   ? "bg-blue-500/20 shadow-sm text-white border-white/10"
                   : ""
@@ -56,7 +59,7 @@ const Dashboard = () => {
       {/* Content */}
       <div className="mt-4 dashboard-grid">
         {/* Income */}
-        <div className="[grid-area:a] p-4 space-y-2 bg-green-500/15 border-2 border-green-500/10 rounded-xl">
+        <div className="[grid-area:a] card space-y-2 bg-green-500/15 border-green-500/10">
           <div className="bg-green-500/15 p-3 text-green-300 rounded-xl w-fit">
             <LucideTrendingUp />
           </div>
@@ -67,7 +70,7 @@ const Dashboard = () => {
         </div>
 
         {/* Expenses */}
-        <div className="[grid-area:b] p-4 space-y-2 bg-red-500/15 border-2 border-red-500/10 rounded-xl">
+        <div className="[grid-area:b] card space-y-2 bg-red-500/15 border-red-500/10">
           <div className="bg-red-500/15 p-3 text-red-300 rounded-xl w-fit">
             <LucideTrendingDown />
           </div>
@@ -78,7 +81,7 @@ const Dashboard = () => {
         </div>
 
         {/* Savings */}
-        <div className="[grid-area:c] p-4 space-y-2 bg-blue-500/15 border-2 border-blue-500/10 rounded-xl">
+        <div className="[grid-area:c] card space-y-2 bg-blue-500/15 border-blue-500/10">
           <div className="bg-blue-500/15 p-3 text-blue-300 rounded-xl w-fit">
             <LucidePiggyBank />
           </div>
@@ -89,7 +92,7 @@ const Dashboard = () => {
         </div>
 
         {/* Savings rate */}
-        <div className="[grid-area:d] p-4 space-y-2 bg-yellow-500/15 border-2 border-yellow-500/10 rounded-xl">
+        <div className="[grid-area:d] card space-y-2 bg-yellow-500/15 border-yellow-500/10 ">
           <div className="bg-yellow-500/15 p-3 text-yellow-300 rounded-xl w-fit">
             <LucideDollarSign />
           </div>
@@ -97,6 +100,86 @@ const Dashboard = () => {
           <p className="font-semibold text-xl text-gray-300">
             <span className="text-2xl">66.6</span>%
           </p>
+        </div>
+
+        {/* Expenses chart */}
+        <div className="[grid-area:e] card space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="bg-purple-500/15 p-3 text-purple-300 rounded-xl w-fit">
+              <LucideChartPie />
+            </div>
+            <p className="tracking-wider font-semibold text-gray-200">
+              Spending by Category
+            </p>
+          </div>
+          <div className="">
+            <PieChart />
+          </div>
+        </div>
+
+        {/* Budgets */}
+        <div className="[grid-area:f] card space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="bg-purple-500/15 p-3 text-purple-300 rounded-xl w-fit">
+              <LucideCalculator />
+            </div>
+            <p className="tracking-wider font-semibold text-gray-200">
+              Budgets
+            </p>
+          </div>
+          {/* Budgets-container */}
+          <div className="overflow-y-auto space-y-3">
+            {/* Budget -1 */}
+            <div className="space-y-1">
+              <div className="flex justify-between">
+                <div>This is a budget</div>
+                <div className="font-semibold">100 / 200</div>
+              </div>
+              <div className="bg-gray-700 h-2 rounded">
+                <div className="w-[20%] h-full rounded bg-green-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Transactions */}
+        <div className="[grid-area:g] card p-0 space-y-2">
+          <div className="flex items-center gap-2 border-b border-white/10 p-5">
+            <p className="tracking-wider font-semibold text-gray-200">
+              Recent Transactions
+            </p>
+          </div>
+
+          {/* Transactions container */}
+          <div className="max-h-120 overflow-y-auto mb-4">
+            <table className="w-full table-fixed ">
+              <thead className="sticky top-0 bg-slate-900 shadow-xl border-b border-white/10 z-10">
+                <tr className="relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-px after:bg-white/10">
+                  <th className="py-2 w-[50%] sm:w-[30%] ">Name</th>
+                  <th className="py-2 w-[0%] sm:w-[50%] overflow-hidden">
+                    Description
+                  </th>
+                  <th className="py-2 w-[50%] sm:w-[20%]">Amount</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {/* Transaction 1 */}
+                <tr className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
+                  <td className="py-3 truncate">Netflix</td>
+                  <td className="truncate text-gray-400">
+                    Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                    Architecto perferendis iure cumque fugiat explicabo facere
+                    veritatis ipsa expedita provident dolore?
+                  </td>
+                  <td className="text-red-400">
+                    - <span className="text-xl font-semibold">20</span>
+                    <span>$</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

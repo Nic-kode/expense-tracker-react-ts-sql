@@ -7,7 +7,7 @@ import Navbar from "./components/Navbar";
 
 const App = () => {
   return (
-    <div className="min-h-screen flex bg-linear-135 from-slate-950 to-slate-900 text-gray-300">
+    <div className="font-inter min-h-screen flex bg-linear-135 from-slate-950 to-slate-900 text-gray-300">
       <Navbar />
       <div className="h-full w-full p-4">
         <Routes>
