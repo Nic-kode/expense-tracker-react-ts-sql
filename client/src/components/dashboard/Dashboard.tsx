@@ -10,7 +10,7 @@ import {
   LucideTrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import { PieChart } from "./PieChart";
+import { PieChart } from "../PieChart";
 
 const Dashboard = () => {
   const [isSelectedAllTime, setIsSelectedAllTime] = useState<boolean>(false);

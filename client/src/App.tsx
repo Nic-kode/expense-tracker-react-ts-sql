@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router";
-import Categories from "./components/Categories";
-import Dashboard from "./components/Dashboard";
+import Categories from "./components/categories/Categories";
+import Dashboard from "./components/dashboard/Dashboard";
 import Expenses from "./components/expenses/Expenses";
 import Income from "./components/income/Income";
 import Navbar from "./components/Navbar";
