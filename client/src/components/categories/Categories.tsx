@@ -1,4 +1,4 @@
-import { LucideLandmark, LucideListSortDescending } from "lucide-react";
+import { LucideHandCoins, LucideLandmark, LucideListSortDescending } from "lucide-react";
 import { useState } from "react";
 import CategoryItem from "./CategoryItem";
 
@@ -101,7 +101,7 @@ const Categories = () => {
         <div className="[grid-area:b] card space-y-2 bg-red-500/15 border-red-500/10">
           <div className="flex items-center gap-2">
             <div className="bg-red-500/15 p-3 text-red-300 rounded-xl w-fit">
-              <LucideLandmark />
+              <LucideHandCoins />
             </div>
             <p className="tracking-wider text-gray-200">Expenses Categories</p>
           </div>

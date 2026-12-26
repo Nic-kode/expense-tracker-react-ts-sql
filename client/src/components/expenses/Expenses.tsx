@@ -1,11 +1,11 @@
 import {
-  LucideBanknoteArrowUp,
+  LucideBanknoteArrowDown,
   LucideCalendarDays,
   LucideCalendarSync,
   LucideChartLine,
   LucideClipboardClock,
   LucideGoal,
-  LucideLandmark,
+  LucideHandCoins,
   LucideTrendingUp,
   LucideWallet,
 } from "lucide-react";
@@ -40,7 +40,7 @@ const Expenses = () => {
         {/* Total Income */}
         <div className="[grid-area:a] card space-y-2 bg-red-500/15 border-red-500/10">
           <div className="bg-red-500/15 p-3 text-red-300 rounded-xl w-fit">
-            <LucideLandmark />
+            <LucideHandCoins />
           </div>
           <p className="tracking-wider text-gray-400">Total Expenses</p>
           <p className="font-semibold text-xl text-red-400">
@@ -102,7 +102,7 @@ const Expenses = () => {
         <div className="[grid-area:f] card space-y-2 ">
           <div className="flex items-center gap-2">
             <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
-              <LucideBanknoteArrowUp />
+              <LucideBanknoteArrowDown />
             </div>
             <p className="tracking-wider text-gray-200 font-semibold">
               Expenses Sources
@@ -134,7 +134,7 @@ const Expenses = () => {
           </div>
         </div>
 
-        {/* Income History */}
+        {/* Expenses History */}
         <div className="[grid-area:g] card p-0 space-y-2">
           <div className="flex items-center gap-2 border-b border-white/10 p-5">
             <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">

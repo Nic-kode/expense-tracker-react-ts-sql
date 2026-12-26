@@ -1,9 +1,9 @@
 import {
   LucideHandCoins,
   LucideLandmark,
+  LucideLayoutGrid,
   LucideListSortDescending,
   LucideMenu,
-  LucideQrCode,
 } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
@@ -32,7 +32,7 @@ const Navbar = () => {
                 : "text-gray-400 border-transparent hover:text-white hover:bg-white/5"
             }`
             }>
-            <LucideQrCode />
+            <LucideLayoutGrid />
             Dashboard
           </NavLink>
           <NavLink
@@ -100,7 +100,7 @@ const Navbar = () => {
                 : "text-gray-400 border-transparent hover:text-white hover:bg-white/5"
             }`
               }>
-              <LucideQrCode />
+              <LucideLayoutGrid />
               Dashboard
             </NavLink>
             <NavLink

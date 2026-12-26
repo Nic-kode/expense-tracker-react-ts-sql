@@ -1,3 +1,5 @@
+import type { ChartData } from "chart.js";
+
 const labels = ["Option_1", "Option_2", "Option_3", "Option_4", "Option_5"];
 const monthLabels = [
   "January",
@@ -27,7 +29,7 @@ const colorList = [
 ];
 
 //Dashboard
-export const pieChartData = {
+export const pieChartData: ChartData<"pie", number[], string> = {
   labels,
   datasets: [
     {
@@ -48,7 +50,7 @@ export const incomeSource = new Map([
   ["Investments", 300],
 ]);
 
-export const incomeLineChartData = {
+export const incomeLineChartData: ChartData<"line", number[], string> = {
   labels: monthLabels.slice(0, 6),
   datasets: [
     {
@@ -63,7 +65,7 @@ export const incomeLineChartData = {
   ],
 };
 
-export const incomeSourcesDonutData = {
+export const incomeSourcesDonutData: ChartData<"doughnut", number[], string> = {
   labels: Array.from(incomeSource.keys()),
   datasets: [
     {
@@ -84,7 +86,7 @@ export const expensesSource = new Map([
   ["School", 300],
 ]);
 
-export const expensesLineChartData = {
+export const expensesLineChartData: ChartData<"line", number[], string> = {
   labels: monthLabels.slice(0, 6),
   datasets: [
     {
@@ -99,16 +101,17 @@ export const expensesLineChartData = {
   ],
 };
 
-export const expensesSourcesDonutData = {
-  labels: Array.from(expensesSource.keys()),
-  datasets: [
-    {
-      label: "Money Spent",
-      data: Array.from(expensesSource.values()),
-      backgroundColor: Array.from(expensesSource.keys()).map(
-        (_, index) => colorList[index % colorList.length]
-      ),
-      hoverOffset: 8,
-    },
-  ],
-};
+export const expensesSourcesDonutData: ChartData<"doughnut", number[], string> =
+  {
+    labels: Array.from(expensesSource.keys()),
+    datasets: [
+      {
+        label: "Money Spent",
+        data: Array.from(expensesSource.values()),
+        backgroundColor: Array.from(expensesSource.keys()).map(
+          (_, index) => colorList[index % colorList.length]
+        ),
+        hoverOffset: 8,
+      },
+    ],
+  };

@@ -1,11 +1,18 @@
 import { Doughnut } from "react-chartjs-2";
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
+import {
+  Chart as ChartJS,
+  ArcElement,
+  Tooltip,
+  Legend,
+  type ChartOptions,
+  Chart,
+} from "chart.js";
 import { expensesSourcesDonutData } from "../../constants/dummydata";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 export const ExpensesSourcesDonut = () => {
-  const options = {
+  const options: ChartOptions<"doughnut"> = {
     cutout: "70%",
     plugins: {
       datalabels: {
@@ -23,7 +30,7 @@ export const ExpensesSourcesDonut = () => {
           font: {
             family: "Inter",
             size: 12,
-            weight: "500",
+            weight: "bold",
           },
           padding: 20,
           usePointStyle: true,
@@ -46,7 +53,7 @@ export const ExpensesSourcesDonut = () => {
 
 const centerTextPlugin = {
   id: "centerText",
-  afterDraw(chart) {
+  afterDraw(chart: Chart<"doughnut">) {
     const { ctx, chartArea } = chart;
 
     if (!chartArea) return;
