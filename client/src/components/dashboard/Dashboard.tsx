@@ -10,9 +10,15 @@ import {
   LucideTrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import { PieChart } from "../PieChart";
+import { PieChart } from "./PieChart";
+import type { Transaction } from "../../types/types";
+import { centsToEuros } from "../../utils/formatMoney";
 
-const Dashboard = () => {
+interface Props {
+  transactions: Transaction[] | null;
+}
+
+const Dashboard = ({ transactions }: Props) => {
   const [isSelectedAllTime, setIsSelectedAllTime] = useState<boolean>(false);
   return (
     <div className="flex flex-col">
@@ -169,18 +175,31 @@ const Dashboard = () => {
 
               <tbody>
                 {/* Transaction 1 */}
-                <tr className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
-                  <td className="py-3 truncate">Netflix</td>
-                  <td className="truncate text-gray-400">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                    Architecto perferendis iure cumque fugiat explicabo facere
-                    veritatis ipsa expedita provident dolore?
-                  </td>
-                  <td className="text-red-400">
-                    - <span className="text-xl font-semibold">20</span>
-                    <span>$</span>
-                  </td>
-                </tr>
+                {transactions?.map((transaction) => (
+                  <tr
+                    key={`transaction-${transaction.id}`}
+                    className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
+                    <td className="py-3 truncate">{transaction.name}</td>
+                    <td className="truncate text-gray-400">
+                      {transaction.description}
+                    </td>
+                    <td
+                      className={`text-white ${
+                        transaction.type === "income"
+                          ? "text-green-400"
+                          : "text-red-400"
+                      }`}>
+                      <span className="text-xl font-semibold">
+                        {centsToEuros(transaction.amount)}
+                      </span>
+                      {transaction.type === "income" ? (
+                        <span>$</span>
+                      ) : (
+                        <span>- $</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

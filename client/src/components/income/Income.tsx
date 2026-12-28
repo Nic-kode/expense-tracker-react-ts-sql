@@ -14,8 +14,15 @@ import { IncomeSourcesDonut } from "./IncomeSourcesDonut";
 import { incomeSource } from "../../constants/dummydata";
 import IncomeItem from "./IncomeItem";
 import { useState } from "react";
+import type { Category, Transaction } from "../../types/types";
+import { centsToEuros } from "../../utils/formatMoney";
 
-const Income = () => {
+interface Props {
+  categories: Category[] | null;
+  transactions: Transaction[] | null;
+}
+
+const Income = ({ categories, transactions }: Props) => {
   const [activeIncomeId, setActiveIncomeId] = useState<number | null>(null);
   const totalIncome = Array.from(incomeSource.values()).reduce((acc, val) => {
     return acc + val;
@@ -159,16 +166,31 @@ const Income = () => {
               </thead>
 
               <tbody>
+                {transactions
+                  ?.filter((transaction) => transaction.type === "income")
+                  .map((transaction) => {
+                    const categoryName = categories?.find(
+                      (category) => category.id === transaction.category_id
+                    )?.name;
+                    return (
+                      <tr
+                        key={transaction.id}
+                        className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
+                        <td className="py-3 truncate">{transaction.name}</td>
+                        <td className="truncate">
+                          {categoryName ? categoryName : "None"}
+                        </td>
+                        <td className="truncate">{transaction.date}</td>
+                        <td className="text-green-400">
+                          <span>$</span>
+                          <span className="text-xl font-semibold">
+                            {centsToEuros(transaction.amount)}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 {/* Transaction 1 */}
-                <tr className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
-                  <td className="py-3 truncate">Salary</td>
-                  <td className="truncate">Job</td>
-                  <td className="truncate">Dec 01</td>
-                  <td className="text-green-400">
-                    <span className="text-xl font-semibold">2000</span>
-                    <span>$</span>
-                  </td>
-                </tr>
               </tbody>
             </table>
           </div>
@@ -194,10 +216,6 @@ const Income = () => {
                 setActiveIncomeId={setActiveIncomeId}
               />
             ))}
-          </div>
-
-          <div className="flex justify-end">
-            <button className="button-primary">+ Add</button>
           </div>
         </div>
 

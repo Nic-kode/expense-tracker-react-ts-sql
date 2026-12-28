@@ -4,6 +4,7 @@ import {
   LucideLayoutGrid,
   LucideListSortDescending,
   LucideMenu,
+  LucidePlus,
 } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
@@ -77,6 +78,20 @@ const Navbar = () => {
             <LucideListSortDescending />
             Categories
           </NavLink>
+          <NavLink
+            to={"/add-transaction"}
+            className={({ isActive }) =>
+              `flex items-center p-4 gap-2 font-semibold border rounded-xl
+            transition-all duration-300 ease-in-out
+            ${
+              isActive
+                ? "selected text-white border-blue-400/20 bg-blue-500/10"
+                : "text-gray-400 border-transparent hover:text-white hover:bg-white/5"
+            }`
+            }>
+            <LucidePlus />
+            New Transaction
+          </NavLink>
         </div>
       </nav>
 
@@ -144,6 +159,20 @@ const Navbar = () => {
               }>
               <LucideListSortDescending />
               Categories
+            </NavLink>
+            <NavLink
+              to={"/add-transaction"}
+              className={({ isActive }) =>
+                `flex items-center p-4 gap-2 font-semibold border rounded-xl
+            transition-all duration-300 ease-in-out
+            ${
+              isActive
+                ? "selected text-white border-blue-400/20 bg-blue-500/10"
+                : "text-gray-400 border-transparent hover:text-white hover:bg-white/5"
+            }`
+              }>
+              <LucidePlus />
+              New Transaction
             </NavLink>
           </div>
           <p

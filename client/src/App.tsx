@@ -4,17 +4,91 @@ import Dashboard from "./components/dashboard/Dashboard";
 import Expenses from "./components/expenses/Expenses";
 import Income from "./components/income/Income";
 import Navbar from "./components/Navbar";
+import AddTransaction from "./components/AddTransaction";
+import { useEffect, useState } from "react";
+import type { Category, Transaction } from "./types/types";
 
 const App = () => {
+  const [transactions, setTransactions] = useState<Transaction[] | null>(null);
+  const [categories, setCategories] = useState<Category[] | null>(null);
+
+  const fetchCategoriesData = async () => {
+    try {
+      const response = await fetch("/api/categories");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch categories");
+      }
+
+      const responseData: Category[] = await response.json();
+
+      setCategories(responseData);
+    } catch (error) {
+      console.error("Something went wrong fetching categories: ", error);
+    }
+  };
+
+  const fetchTransactionsData = async () => {
+    try {
+      const response = await fetch("/api/transactions");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch transactions");
+      }
+
+      const responseData: Transaction[] = await response.json();
+
+      setTransactions(responseData);
+    } catch (error) {
+      console.error("Something went wrong fetching transactions: ", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchTransactionsData();
+    fetchCategoriesData();
+  }, []);
+
+  useEffect(() => {
+    console.log(transactions);
+  }, [transactions]);
+
   return (
     <div className="font-inter min-h-screen flex bg-linear-135 from-slate-950 to-slate-900 text-gray-300">
       <Navbar />
       <div className="h-full w-full p-4 pb-30 lg:pb-4">
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/income" element={<Income />} />
-          <Route path="/expenses" element={<Expenses />} />
-          <Route path="/categories" element={<Categories />} />
+          <Route path="/" element={<Dashboard transactions={transactions} />} />
+          <Route
+            path="/income"
+            element={
+              <Income categories={categories} transactions={transactions} />
+            }
+          />
+          <Route
+            path="/expenses"
+            element={
+              <Expenses categories={categories} transactions={transactions} />
+            }
+          />
+          <Route
+            path="/categories"
+            element={
+              <Categories
+                categories={categories}
+                fetchCategoriesData={fetchCategoriesData}
+              />
+            }
+          />
+          <Route
+            path="/add-transaction"
+            element={
+              <AddTransaction
+                categories={categories}
+                fetchTransactionsData={fetchTransactionsData}
+              />
+            }
+          />
         </Routes>
       </div>
     </div>

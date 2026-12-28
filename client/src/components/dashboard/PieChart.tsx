@@ -1,6 +1,6 @@
 import { Pie } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
-import { pieChartData } from "../constants/dummydata";
+import { pieChartData } from "../../constants/dummydata";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 
 ChartJS.register(ArcElement, Tooltip, Legend, ChartDataLabels);
@@ -23,7 +23,7 @@ export const PieChart = () => {
               color: (context) =>
                 context.dataset.backgroundColor[context.dataIndex],
 
-              formatter: (value, context) =>
+              formatter: (_, context) =>
                 context.chart.data.labels[context.dataIndex],
 
               anchor: "end",

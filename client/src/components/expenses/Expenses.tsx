@@ -14,8 +14,16 @@ import { expensesSource } from "../../constants/dummydata";
 import { ExpensesSourcesDonut } from "./ExpensesSourcesDonut";
 import ExpenseItem from "./ExpenseItem";
 import { useState } from "react";
+import { centsToEuros } from "../../utils/formatMoney";
+import type { Category, Transaction } from "../../types/types";
 
-const Expenses = () => {
+interface Props {
+  categories: Category[] | null;
+  transactions: Transaction[] | null;
+}
+
+const Expenses = ({ categories, transactions }: Props) => {
+  const [openDelModal, setOpenDelModal] = useState<boolean>(false);
   const [activeExpenseId, setActiveExpenseId] = useState<number | null>(null);
   const totalExpenses = Array.from(expensesSource.values()).reduce(
     (acc, val) => {
@@ -37,7 +45,7 @@ const Expenses = () => {
         <p className="text-gray-400">Overview</p>
       </div>
       <div className="mt-4 income-grid">
-        {/* Total Income */}
+        {/* Total Expenses */}
         <div className="[grid-area:a] card space-y-2 bg-red-500/15 border-red-500/10">
           <div className="bg-red-500/15 p-3 text-red-300 rounded-xl w-fit">
             <LucideHandCoins />
@@ -73,7 +81,7 @@ const Expenses = () => {
           <p className="text-gray-400 text-[13px]">Expected</p>
         </div>
 
-        {/* Income sources */}
+        {/* Expenses sources */}
         <div className="[grid-area:d] card space-y-2 bg-orange-500/15 border-orange-500/10">
           <div className="bg-orange-500/15 p-3 text-orange-300 rounded-xl w-fit">
             <LucideWallet />
@@ -162,16 +170,30 @@ const Expenses = () => {
               </thead>
 
               <tbody>
-                {/* Transaction 1 */}
-                <tr className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
-                  <td className="py-3 truncate">Rent</td>
-                  <td className="truncate">Job</td>
-                  <td className="truncate">Dec 01</td>
-                  <td className="text-red-400">
-                    <span>- $</span>
-                    <span className="text-xl font-semibold">2000</span>
-                  </td>
-                </tr>
+                {transactions
+                  ?.filter((transaction) => transaction.type === "expense")
+                  .map((transaction) => {
+                    const categoryName = categories?.find(
+                      (category) => category.id === transaction.category_id
+                    )?.name;
+                    return (
+                      <tr
+                        key={transaction.id}
+                        className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
+                        <td className="py-3 truncate">{transaction.name}</td>
+                        <td className="truncate">
+                          {categoryName ? categoryName : "None"}
+                        </td>
+                        <td className="truncate">{transaction.date}</td>
+                        <td className="text-red-400">
+                          <span>- $</span>
+                          <span className="text-xl font-semibold">
+                            {centsToEuros(transaction.amount)}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
               </tbody>
             </table>
           </div>
@@ -196,16 +218,13 @@ const Expenses = () => {
                 expense={expense}
                 activeExpenseId={activeExpenseId}
                 setActiveExpenseId={setActiveExpenseId}
+                setOpenDelModal={setOpenDelModal}
               />
             ))}
           </div>
-
-          <div className="flex justify-end">
-            <button className="button-primary">+ Add</button>
-          </div>
         </div>
 
-        {/* Monthly Income Goal */}
+        {/* Monthly Expenses Goal */}
         <div className="[grid-area:i] card flex flex-col gap-2 justify-between ">
           <div className="flex items-center gap-2">
             <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
@@ -225,6 +244,24 @@ const Expenses = () => {
             <div className="text-gray-400 text-[14px]">
               75% of your monthly target
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Delete modal */}
+      <div
+        className={`bg-black/40 z-50 fixed top-0 left-0 w-screen h-screen flex items-center justify-center ${
+          openDelModal ? "flex opacity-100" : "hidden opacity-0"
+        } transition-opacity`}>
+        <div className="card space-y-2">
+          <div>Do you wish to delete this expense?</div>
+          <div className="flex justify-between">
+            <button
+              className="text-red-400 hover:text-red-600 transition-colors"
+              onClick={() => setOpenDelModal(false)}>
+              Cancel
+            </button>
+            <button className="text-gray-300 hover:text-white">Accept</button>
           </div>
         </div>
       </div>

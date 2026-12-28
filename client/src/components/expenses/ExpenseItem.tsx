@@ -9,12 +9,14 @@ interface Props {
   };
   activeExpenseId: number | null;
   setActiveExpenseId: React.Dispatch<React.SetStateAction<number | null>>;
+  setOpenDelModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ExpenseItem = ({
   expense,
   activeExpenseId,
   setActiveExpenseId,
+  setOpenDelModal,
 }: Props) => {
   const touchStart = useRef<number | null>(null);
 
@@ -61,7 +63,7 @@ const ExpenseItem = ({
 
         <div
           className={`button-cross ${isActive ? "show-cross" : ""}`}
-          onClick={() => console.log("Delete:", expense.id)}>
+          onClick={() => setOpenDelModal(true)}>
           <LucideX />
         </div>
       </div>

@@ -1,26 +1,153 @@
-import { LucideHandCoins, LucideLandmark, LucideListSortDescending } from "lucide-react";
-import { useState } from "react";
+import {
+  LucideHandCoins,
+  LucideLandmark,
+  LucideListSortDescending,
+} from "lucide-react";
+import React, { useState } from "react";
 import CategoryItem from "./CategoryItem";
+import type { Category } from "../../types/types";
 
-const Categories = () => {
-  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
+interface Props {
+  categories: Category[] | null;
+  fetchCategoriesData: () => void;
+}
 
-  const incomeCategories = [
-    { id: 1, name: "Salary" },
-    { id: 2, name: "Freelance" },
-    { id: 3, name: "Extras" },
-  ];
+const Categories = ({ categories, fetchCategoriesData }: Props) => {
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    null
+  );
+  const [openCreateModal, setCreateModal] = useState<boolean>(false);
+  const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
+  const [openDelModal, setOpenDelModal] = useState<boolean>(false);
+  const [activeInCategoryId, setActiveInCategoryId] = useState<number | null>(
+    null
+  );
 
-  const expensesCategories = [
-    { id: 1, name: "Food" },
-    { id: 2, name: "Rent" },
-    { id: 3, name: "Subscriptions" },
-  ];
+  const [category, setCategory] = useState({
+    name: "",
+    type: "income",
+    color: "",
+  });
+
+  const updateCategory = (field: keyof typeof category, value: string) => {
+    setCategory((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const createCategory = async () => {
+    try {
+      const response = await fetch("/api/categories", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(category),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create category");
+      }
+
+      setCreateModal(false);
+
+      setCategory({
+        name: "",
+        type: "income",
+        color: "",
+      });
+
+      await fetchCategoriesData();
+    } catch (error) {
+      console.error("Something went wrong creating a category: ", error);
+    }
+  };
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    await createCategory();
+  };
+
+  const updateCreatedCategory = async (id: number) => {
+    try {
+      const response = await fetch(`/api/categories/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(category),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update category");
+      }
+
+      setOpenUpdateModal(false);
+
+      setCategory({
+        name: "",
+        type: "income",
+        color: "",
+      });
+
+      await fetchCategoriesData();
+    } catch (error) {
+      console.error("Error updating category:", error);
+    }
+  };
+
+  const startEdit = (categoryId: number) => {
+    const oldCategory = categories?.find(
+      (category) => category.id === categoryId
+    );
+
+    if (!oldCategory) return;
+
+    setCategory({
+      name: oldCategory!.name,
+      type: oldCategory!.type,
+      color: oldCategory?.color || "",
+    });
+
+    setOpenUpdateModal(true);
+  };
+
+  const handleUpdateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!selectedCategoryId) throw new Error("Missing selected id");
+
+    await updateCreatedCategory(selectedCategoryId);
+  };
+
+  const deleteCategory = async (id: number | null) => {
+    if (!id) throw new Error("Can't delete. Missing selected id");
+    try {
+      const response = await fetch(`/api/categories/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete category");
+      }
+
+      setOpenDelModal(false);
+
+      await fetchCategoriesData();
+    } catch (error) {
+      console.error("Error deleting category:", error);
+    }
+  };
 
   return (
     <div className="flex flex-col">
-      <div className="text-center md:text-left">
+      <div className="text-center md:text-left space-y-3 justify-between">
         <h1 className="text-2xl font-bold">Categories</h1>
+        <button className="button-primary" onClick={() => setCreateModal(true)}>
+          + New Category
+        </button>
       </div>
       <div className="mt-4 categories-grid">
         {/* Income Categories */}
@@ -32,18 +159,24 @@ const Categories = () => {
             <p className="tracking-wider text-gray-200">Income Categories</p>
           </div>
           <div className="max-h-120 overflow-auto">
-            {/* Categories - 2 */}
-            {incomeCategories.map((category) => (
-              <CategoryItem
-                key={category.id}
-                category={category}
-                activeCategoryId={activeCategoryId}
-                setActiveCategoryId={setActiveCategoryId}
-              />
-            ))}
-            <div className="flex justify-end mt-4">
-              <button className="button-primary">+ Add</button>
-            </div>
+            {categories?.filter((category) => category.type === "income")
+              ?.length === 0 && (
+              <div className="text-gray-400">No categories yet.</div>
+            )}
+            {categories?.map((category) => {
+              if (category.type !== "income") return null;
+              return (
+                <CategoryItem
+                  key={category.id}
+                  category={category}
+                  activeCategoryId={activeInCategoryId}
+                  setActiveCategoryId={setActiveInCategoryId}
+                  setOpenDelModal={setOpenDelModal}
+                  startEdit={startEdit}
+                  setSelectedCategoryId={setSelectedCategoryId}
+                />
+              );
+            })}
           </div>
         </div>
 
@@ -60,14 +193,20 @@ const Categories = () => {
             <select
               id="income-category"
               className="bg-slate-900 border border-white/10 rounded-full py-2 px-4 cursor-pointer hover:border-white/30 transition-colors outline-none focus:border-green-400">
-              {incomeCategories.map((category) => (
-                <option
-                  key={`income-category-${category.id}`}
-                  value="job"
-                  className="bg-slate-900 text-white">
-                  {category.name}
-                </option>
-              ))}
+              <option value="" className="bg-slate-900 text-white">
+                None
+              </option>
+              {categories?.map((category) => {
+                if (category.type !== "income") return null;
+                return (
+                  <option
+                    key={`income-category-${category.id}`}
+                    value={category.id}
+                    className="bg-slate-900 text-white">
+                    {category.name}
+                  </option>
+                );
+              })}
             </select>
           </div>
           <div className="max-h-120 overflow-y-auto mb-4">
@@ -106,18 +245,24 @@ const Categories = () => {
             <p className="tracking-wider text-gray-200">Expenses Categories</p>
           </div>
           <div className="max-h-120 overflow-auto">
-            {/* Categories - 2 */}
-            {expensesCategories.map((category) => (
-              <CategoryItem
-                key={category.id}
-                category={category}
-                activeCategoryId={activeCategoryId}
-                setActiveCategoryId={setActiveCategoryId}
-              />
-            ))}
-            <div className="flex justify-end mt-4">
-              <button className="button-primary">+ Add</button>
-            </div>
+            {categories?.filter((category) => category.type === "expense")
+              ?.length === 0 && (
+              <div className="text-gray-400">No categories yet.</div>
+            )}
+            {categories?.map((category) => {
+              if (category.type !== "expense") return null;
+              return (
+                <CategoryItem
+                  key={category.id}
+                  category={category}
+                  activeCategoryId={activeInCategoryId}
+                  setActiveCategoryId={setActiveInCategoryId}
+                  setOpenDelModal={setOpenDelModal}
+                  startEdit={startEdit}
+                  setSelectedCategoryId={setSelectedCategoryId}
+                />
+              );
+            })}
           </div>
         </div>
 
@@ -134,14 +279,20 @@ const Categories = () => {
             <select
               id="expenses-category"
               className="bg-slate-900 border border-white/10 rounded-full py-2 px-4 cursor-pointer hover:border-white/30 transition-colors outline-none focus:border-red-400">
-              {expensesCategories.map((category) => (
-                <option
-                  key={`expenses-category-${category.id}`}
-                  value="job"
-                  className="bg-slate-900 text-white">
-                  {category.name}
-                </option>
-              ))}
+              <option value="" className="bg-slate-900 text-white">
+                None
+              </option>
+              {categories?.map((category) => {
+                if (category.type !== "expense") return null;
+                return (
+                  <option
+                    key={`income-category-${category.id}`}
+                    value={category.id}
+                    className="bg-slate-900 text-white">
+                    {category.name}
+                  </option>
+                );
+              })}
             </select>
           </div>
           <div className="max-h-120 overflow-y-auto mb-4">
@@ -168,6 +319,132 @@ const Categories = () => {
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+      {/* Create New Category Modal */}
+      <div
+        className={`bg-black/40 backdrop-blur-[2px] z-50 fixed top-0 left-0 w-screen h-screen flex items-center justify-center ${
+          openCreateModal ? "flex opacity-100" : "hidden opacity-0"
+        } transition-opacity`}>
+        <div className="card space-y-5">
+          <div className="font-semibold text-center">Create a Category</div>
+          <form className="space-y-4" onSubmit={handleCreateCategory}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="name">Category Name</label>
+              <input
+                type="text"
+                value={category.name}
+                onChange={(e) => updateCategory("name", e.target.value)}
+                placeholder="name"
+                className="border border-white/10 hover:border-white/3 transition-colors outline-none focus:border-white p-2 rounded"
+                required
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label htmlFor="type">Type</label>
+              <select
+                id="type"
+                required
+                value={category.type}
+                onChange={(e) => updateCategory("type", e.target.value)}
+                className="bg-slate-900 border border-white/10 rounded p-2.5 cursor-pointer hover:border-white/30 transition-colors outline-none focus:border-white">
+                <option value="income" className="bg-slate-900 text-white">
+                  Income
+                </option>
+                <option value="expense" className="bg-slate-900 text-white">
+                  Expense
+                </option>
+              </select>
+            </div>
+            <div className="flex justify-between gap-2">
+              <button
+                type="button"
+                className="button-cancel"
+                onClick={() => setCreateModal(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="button-accept">
+                Accept
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {/* UpdateModal */}
+      <div
+        className={`bg-black/40 backdrop-blur-[2px] z-50 fixed top-0 left-0 w-screen h-screen flex items-center justify-center ${
+          openUpdateModal ? "flex opacity-100" : "hidden opacity-0"
+        } transition-opacity`}>
+        <div className="card bg-linear-135 from-slate-900/50 to-slate-600/25 space-y-5">
+          <div className="font-semibold text-center">Update a Category</div>
+          <form className="space-y-4" onSubmit={handleUpdateCategory}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="name">New Category Name</label>
+              <input
+                type="text"
+                value={category.name}
+                onChange={(e) => updateCategory("name", e.target.value)}
+                placeholder="name"
+                className="border border-white/10 hover:border-white/3 transition-colors outline-none focus:border-white p-2 rounded"
+                required
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label htmlFor="type">Type</label>
+              <select
+                id="type"
+                required
+                value={category.type}
+                onChange={(e) => updateCategory("type", e.target.value)}
+                className="bg-slate-900 border border-white/10 rounded p-2.5 cursor-pointer hover:border-white/30 transition-colors outline-none focus:border-white">
+                <option value="income" className="bg-slate-900 text-white">
+                  Income
+                </option>
+                <option value="expense" className="bg-slate-900 text-white">
+                  Expense
+                </option>
+              </select>
+            </div>
+            <div className="flex justify-between gap-2">
+              <button
+                type="button"
+                className="button-cancel"
+                onClick={() => setOpenUpdateModal(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="button-accept">
+                Accept
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {/* Delete modal */}
+      <div
+        className={`bg-black/40 backdrop-blur-[2px] z-50 fixed top-0 left-0 w-screen h-screen flex items-center justify-center ${
+          openDelModal ? "flex opacity-100" : "hidden opacity-0"
+        } transition-opacity`}>
+        <div className="card space-y-2">
+          <div>Do you wish to delete this category?</div>
+          <div className="flex justify-between gap-2">
+            <button
+              className="button-cancel"
+              onClick={() => {
+                setOpenDelModal(false);
+                setSelectedCategoryId(null);
+              }}>
+              Cancel
+            </button>
+            <button
+              className="button-accept"
+              onClick={() => deleteCategory(selectedCategoryId)}>
+              Accept
+            </button>
           </div>
         </div>
       </div>

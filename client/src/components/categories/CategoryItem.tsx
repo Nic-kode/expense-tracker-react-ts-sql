@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { LucideX } from "lucide-react";
+import { LucideSquarePen, LucideX } from "lucide-react";
 
 interface Props {
   category: {
@@ -8,12 +8,18 @@ interface Props {
   };
   activeCategoryId: number | null;
   setActiveCategoryId: React.Dispatch<React.SetStateAction<number | null>>;
+  setOpenDelModal: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedCategoryId: React.Dispatch<React.SetStateAction<number | null>>;
+  startEdit: (id: number) => void;
 }
 
 const CategoryItem = ({
   category,
   activeCategoryId,
   setActiveCategoryId,
+  setOpenDelModal,
+  startEdit,
+  setSelectedCategoryId,
 }: Props) => {
   const touchStart = useRef<number | null>(null);
 
@@ -40,17 +46,28 @@ const CategoryItem = ({
 
   return (
     <div
-      className="flex justify-between py-4 border-b border-white/10 group"
+      className="flex justify-between border-b border-white/10 group"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}>
-      <div>
+      <div className="py-4">
         <h3 className="font-semibold">{category.name}</h3>
       </div>
 
       <div className="flex">
         <div
+          className={`button-edit ${isActive ? "show-edit" : ""}`}
+          onClick={() => {
+            setSelectedCategoryId(category.id);
+            startEdit(category.id);
+          }}>
+          <LucideSquarePen />
+        </div>
+        <div
           className={`button-cross ${isActive ? "show-cross" : ""}`}
-          onClick={() => console.log("Delete:", category.id)}>
+          onClick={() => {
+            setOpenDelModal(true);
+            setSelectedCategoryId(category.id);
+          }}>
           <LucideX />
         </div>
       </div>
