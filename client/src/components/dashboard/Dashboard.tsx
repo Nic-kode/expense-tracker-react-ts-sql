@@ -19,22 +19,49 @@ interface Props {
 }
 
 const Dashboard = ({ transactions }: Props) => {
-  const [isSelectedAllTime, setIsSelectedAllTime] = useState<boolean>(false);
-  const totalIncome = transactions
-    ?.filter((trans) => trans.type === "income")
-    .reduce((acc, trans) => {
-      return acc + trans.amount;
-    }, 0);
+  const [isSelectedAllTime, setIsSelectedAllTime] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
 
-  const totalExpenses = transactions
-    ?.filter((trans) => trans.type === "expense")
-    .reduce((acc, trans) => {
-      return acc + trans.amount;
-    }, 0);
+  const currentMonth = selectedDate.getMonth();
+  const currentYear = selectedDate.getFullYear();
 
-  const totalSavings = (totalIncome ?? 0) - (totalExpenses ?? 0);
+  const monthName = selectedDate.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
 
-  const totalSavingsRate = (totalSavings * 100) / (totalIncome ?? 0);
+  const changeMonth = (amount: number) => {
+    setSelectedDate((prev) => {
+      const newDate = new Date(prev);
+      newDate.setMonth(newDate.getMonth() + amount);
+      return newDate;
+    });
+  };
+
+  const filteredTransactions = isSelectedAllTime
+    ? transactions
+    : transactions?.filter((trans) => {
+        const date = new Date(trans.date);
+
+        return (
+          date.getMonth() === currentMonth && date.getFullYear() === currentYear
+        );
+      });
+
+  const totalIncome =
+    filteredTransactions
+      ?.filter((trans) => trans.type === "income")
+      .reduce((acc, trans) => acc + trans.amount, 0) ?? 0;
+
+  const totalExpenses =
+    filteredTransactions
+      ?.filter((trans) => trans.type === "expense")
+      .reduce((acc, trans) => acc + trans.amount, 0) ?? 0;
+
+  const totalSavings = totalIncome - totalExpenses;
+
+  const totalSavingsRate =
+    totalIncome > 0 ? (totalSavings * 100) / totalIncome : 0;
 
   return (
     <div className="flex flex-col">
@@ -43,22 +70,42 @@ const Dashboard = ({ transactions }: Props) => {
         <div className="text-center md:text-left">
           <h1 className="text-2xl font-bold">Financial Dashboard</h1>
           <p className="text-gray-400">
-            Overview for <span>All time</span>
+            Overview for{" "}
+            <span>{isSelectedAllTime ? "All time" : monthName}</span>
           </p>
         </div>
         {/* Date Selector */}
-        <div className=" flex flex-col min-[400px]:flex-row w-fit bg-slate-800/40  rounded-xl border border-white/10 ">
+        <div className="flex flex-col min-[400px]:flex-row w-fit bg-slate-800/40 rounded-xl border border-white/10">
           <div className="flex items-center gap-3 text-gray-400 min-[400px]:border-r border-b min-[400px]:border-b-0 p-2.5 border-white/10">
-            <LucideChevronLeft className="hover:text-white transition-colors cursor-pointer" />
-            <span className="text-white w-25 text-center">All time</span>
-            <LucideChevronRight className="hover:text-white transition-colors cursor-pointer" />
+            <LucideChevronLeft
+              className={`transition-colors ${
+                isSelectedAllTime
+                  ? "opacity-30 pointer-events-none"
+                  : "hover:text-white cursor-pointer"
+              }`}
+              onClick={() => changeMonth(-1)}
+            />
+
+            <span className="text-white w-32 text-center capitalize">
+              {isSelectedAllTime ? "All time" : monthName}
+            </span>
+
+            <LucideChevronRight
+              className={`transition-colors ${
+                isSelectedAllTime
+                  ? "opacity-30 pointer-events-none"
+                  : "hover:text-white cursor-pointer"
+              }`}
+              onClick={() => changeMonth(1)}
+            />
           </div>
+
           <div className="grid grid-cols-[1fr_auto_1fr] gap-3 text-gray-400 p-1.5">
             <div
               className={`text-center whitespace-nowrap transition-all cursor-pointer py-1 px-2 border border-transparent rounded hover:text-white ${
-                isSelectedAllTime
-                  ? ""
-                  : "bg-blue-500/20 shadow-sm border-white/10 text-white"
+                !isSelectedAllTime
+                  ? "bg-blue-500/20 shadow-sm border-white/10 text-white"
+                  : ""
               }`}
               onClick={() => setIsSelectedAllTime(false)}>
               Month

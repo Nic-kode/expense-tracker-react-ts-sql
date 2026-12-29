@@ -12,7 +12,7 @@ import {
 import { IncomeLineChart } from "./IncomeLineChart";
 import { IncomeSourcesDonut } from "./IncomeSourcesDonut";
 import IncomeItem from "./IncomeItem";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Category, Transaction } from "../../types/types";
 import { centsToEuros } from "../../utils/formatMoney";
 import CategoryIcon from "../categories/CategoryIcon";
@@ -24,6 +24,8 @@ interface Props {
 
 const Income = ({ categories, transactions }: Props) => {
   const [activeIncomeId, setActiveIncomeId] = useState<number | null>(null);
+  const [selectedMonths, setSelectedMonths] = useState<number>(3);
+  const [selectedAverageMonths, setSelectedAverageMonths] = useState<number>(3);
 
   const filteredRecurringTransactions = transactions?.filter(
     (transaction) => transaction.type === "income" && transaction.is_recurring
@@ -36,6 +38,7 @@ const Income = ({ categories, transactions }: Props) => {
 
   const currentDate = new Date();
 
+  //Total Income
   const totalIncomeMonth =
     transactions
       ?.filter((trans) => {
@@ -49,6 +52,7 @@ const Income = ({ categories, transactions }: Props) => {
       })
       .reduce((acc, trans) => acc + trans.amount, 0) ?? 0;
 
+  // Next Transaction
   const nextTransaction = transactions
     ?.filter((trans) => trans.type === "income" && trans.is_recurring)
     ?.filter(
@@ -61,6 +65,46 @@ const Income = ({ categories, transactions }: Props) => {
         new Date(a.next_payment_date!).getTime() -
         new Date(b.next_payment_date!).getTime()
     )[0];
+
+  //Monthly average
+  const averageMonthData = useMemo(() => {
+    const months = Array.from({ length: selectedAverageMonths }, (_, i) => {
+      const date = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth() - (selectedAverageMonths - 1 - i),
+        1
+      );
+
+      return {
+        year: date.getFullYear(),
+        month: date.getMonth(),
+        total: 0,
+      };
+    });
+
+    transactions
+      ?.filter((trans) => trans.type === "income")
+      .forEach((trans) => {
+        const transactionDate = new Date(trans.date);
+
+        const month = months.find(
+          (m) =>
+            m.year === transactionDate.getFullYear() &&
+            m.month === transactionDate.getMonth()
+        );
+
+        if (month) {
+          month.total += trans.amount;
+        }
+      });
+
+    const total =
+      months.reduce((acc, month) => {
+        return acc + month.total;
+      }, 0) / selectedAverageMonths;
+
+    return centsToEuros(total);
+  }, [transactions, selectedAverageMonths]);
 
   return (
     <div className="flex flex-col">
@@ -88,9 +132,22 @@ const Income = ({ categories, transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Monthly Average</p>
           <p className="font-semibold text-xl text-gray-300">
-            $<span className="text-2xl">0</span>
+            $<span className="text-2xl">{averageMonthData}</span>
           </p>
-          <p className="text-gray-400 text-[13px]">Last 6 months</p>
+          <div>
+            <select
+              name=""
+              value={String(selectedAverageMonths)}
+              id=""
+              className="text-gray-400 text-[13px]"
+              onChange={(e) =>
+                setSelectedAverageMonths(Number(e.target.value))
+              }>
+              <option value="3">Last 3 months</option>
+              <option value="6">Last 6 months</option>
+              <option value="12">Last 12 months</option>
+            </select>
+          </div>
         </div>
 
         {/* Next income */}
@@ -136,15 +193,32 @@ const Income = ({ categories, transactions }: Props) => {
 
         {/* Income Chart */}
         <div className="[grid-area:e] card flex flex-col gap-2 justify-between ">
-          <div className="flex items-center gap-2">
-            <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
-              <LucideChartLine />
+          <div className="flex items-center gap-2 justify-between">
+            <div className="flex items-center gap-2">
+              <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
+                <LucideChartLine />
+              </div>
+              <p className="tracking-wider text-gray-200 font-semibold">
+                Income Graph
+              </p>
             </div>
-            <p className="tracking-wider text-gray-200 font-semibold">
-              Income Graph
-            </p>
+
+            <div>
+              <select
+                name=""
+                value={String(selectedMonths)}
+                id=""
+                onChange={(e) => setSelectedMonths(Number(e.target.value))}>
+                <option value="3">Last 3 months</option>
+                <option value="6">Last 6 months</option>
+                <option value="12">Last 12 months</option>
+              </select>
+            </div>
           </div>
-          <IncomeLineChart />
+          <IncomeLineChart
+            transactions={transactions}
+            selectedMonths={selectedMonths}
+          />
         </div>
 
         {/* Income Sources Donut */}

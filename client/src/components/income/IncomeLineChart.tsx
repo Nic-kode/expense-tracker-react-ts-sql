@@ -9,7 +9,8 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { incomeLineChartData } from "../../constants/dummydata";
+import type { Transaction } from "../../types/types";
+import { useMemo } from "react";
 
 ChartJS.register(
   CategoryScale,
@@ -21,17 +22,69 @@ ChartJS.register(
   Legend
 );
 
-export const IncomeLineChart = () => {
+interface Props {
+  transactions: Transaction[] | null;
+  selectedMonths: number;
+}
+
+export const IncomeLineChart = ({ transactions, selectedMonths }: Props) => {
+  const chartData = useMemo(() => {
+    const currentDate = new Date();
+
+    const months = Array.from({ length: selectedMonths }, (_, i) => {
+      const date = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth() - (selectedMonths - 1 - i),
+        1
+      );
+
+      return {
+        year: date.getFullYear(),
+        month: date.getMonth(),
+        label: date.toLocaleString("en-US", { month: "short" }),
+        total: 0,
+      };
+    });
+
+    transactions
+      ?.filter((trans) => trans.type === "income")
+      .forEach((trans) => {
+        const transactionDate = new Date(trans.date);
+
+        const month = months.find(
+          (m) =>
+            m.year === transactionDate.getFullYear() &&
+            m.month === transactionDate.getMonth()
+        );
+
+        if (month) {
+          month.total += trans.amount;
+        }
+      });
+
+    return {
+      labels: months.map((m) => m.label),
+      datasets: [
+        {
+          label: "Income",
+          data: months.map((m) => m.total / 100),
+          borderColor: "#76ff63",
+          tension: 0.4,
+          pointRadius: 4,
+          pointHoverRadius: 4,
+          cubicInterpolationMode: "monotone" as const,
+        },
+      ],
+    };
+  }, [transactions, selectedMonths]);
+
   const options = {
     plugins: {
-      datalabels: {
-        display: false,
-      },
       legend: {
         display: false,
       },
     },
   };
 
-  return <Line options={options} data={incomeLineChartData} />;
+  return <Line options={options} data={chartData} />;
 };

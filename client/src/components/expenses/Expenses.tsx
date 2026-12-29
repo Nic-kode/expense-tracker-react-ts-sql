@@ -12,7 +12,7 @@ import {
 import { ExpensesLineChart } from "./ExpensesLineChart";
 import { ExpensesSourcesDonut } from "./ExpensesSourcesDonut";
 import ExpenseItem from "./ExpenseItem";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { centsToEuros } from "../../utils/formatMoney";
 import type { Category, Transaction } from "../../types/types";
 import CategoryIcon from "../categories/CategoryIcon";
@@ -25,6 +25,8 @@ interface Props {
 const Expenses = ({ categories, transactions }: Props) => {
   const [openDelModal, setOpenDelModal] = useState<boolean>(false);
   const [activeExpenseId, setActiveExpenseId] = useState<number | null>(null);
+  const [selectedMonths, setSelectedMonths] = useState<number>(3);
+  const [selectedAverageMonths, setSelectedAverageMonths] = useState<number>(3);
 
   const filteredRecurringTransactions = transactions?.filter(
     (transaction) => transaction.type === "expense" && transaction.is_recurring
@@ -63,6 +65,46 @@ const Expenses = ({ categories, transactions }: Props) => {
         new Date(b.next_payment_date!).getTime()
     )[0];
 
+  //Monthly average
+  const averageMonthData = useMemo(() => {
+    const months = Array.from({ length: selectedAverageMonths }, (_, i) => {
+      const date = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth() - (selectedAverageMonths - 1 - i),
+        1
+      );
+
+      return {
+        year: date.getFullYear(),
+        month: date.getMonth(),
+        total: 0,
+      };
+    });
+
+    transactions
+      ?.filter((trans) => trans.type === "expense")
+      .forEach((trans) => {
+        const transactionDate = new Date(trans.date);
+
+        const month = months.find(
+          (m) =>
+            m.year === transactionDate.getFullYear() &&
+            m.month === transactionDate.getMonth()
+        );
+
+        if (month) {
+          month.total += trans.amount;
+        }
+      });
+
+    const total =
+      months.reduce((acc, month) => {
+        return acc + month.total;
+      }, 0) / selectedAverageMonths;
+
+    return centsToEuros(total);
+  }, [transactions, selectedAverageMonths]);
+
   return (
     <div className="flex flex-col">
       <div className="text-center md:text-left">
@@ -90,9 +132,22 @@ const Expenses = ({ categories, transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Monthly Average</p>
           <p className="font-semibold text-xl text-gray-300">
-            $<span className="text-2xl">0</span>
+            - $<span className="text-2xl">{averageMonthData}</span>
           </p>
-          <p className="text-gray-400 text-[13px]">Last 6 months</p>
+          <div>
+            <select
+              name=""
+              value={String(selectedAverageMonths)}
+              id=""
+              className="text-gray-400 text-[13px]"
+              onChange={(e) =>
+                setSelectedAverageMonths(Number(e.target.value))
+              }>
+              <option value="3">Last 3 months</option>
+              <option value="6">Last 6 months</option>
+              <option value="12">Last 12 months</option>
+            </select>
+          </div>
         </div>
 
         {/* Next income */}
@@ -104,7 +159,7 @@ const Expenses = ({ categories, transactions }: Props) => {
           {nextTransaction ? (
             <>
               <p className="font-semibold text-xl text-gray-300">
-                $
+                - $
                 <span className="text-2xl">
                   {centsToEuros(nextTransaction?.amount)}
                 </span>
@@ -138,15 +193,31 @@ const Expenses = ({ categories, transactions }: Props) => {
 
         {/* Expenses Chart */}
         <div className="[grid-area:e] card flex flex-col gap-2 justify-between ">
-          <div className="flex items-center gap-2">
-            <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
-              <LucideChartLine />
+          <div className="flex items-center gap-2 justify-between">
+            <div className="flex items-center gap-2">
+              <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
+                <LucideChartLine />
+              </div>
+              <p className="tracking-wider text-gray-200 font-semibold">
+                Expenses Graph
+              </p>
             </div>
-            <p className="tracking-wider text-gray-200 font-semibold">
-              Expenses Graph
-            </p>
+            <div>
+              <select
+                name=""
+                value={String(selectedMonths)}
+                id=""
+                onChange={(e) => setSelectedMonths(Number(e.target.value))}>
+                <option value="3">Last 3 months</option>
+                <option value="6">Last 6 months</option>
+                <option value="12">Last 12 months</option>
+              </select>
+            </div>
           </div>
-          <ExpensesLineChart />
+          <ExpensesLineChart
+            transactions={transactions}
+            selectedMonths={selectedMonths}
+          />
         </div>
 
         {/* Expenses Sources Donut */}
