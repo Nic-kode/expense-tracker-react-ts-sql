@@ -1,20 +1,22 @@
 import { useRef } from "react";
-import { LucideX } from "lucide-react";
+import { LucideX, Trash } from "lucide-react";
+import type { Transaction } from "../../types/types";
+import { centsToEuros } from "../../utils/formatMoney";
 
 interface Props {
-  income: {
-    id: number;
-    name: string;
-    amount: number;
-  };
+  transaction: Transaction;
   activeIncomeId: number | null;
   setActiveIncomeId: React.Dispatch<React.SetStateAction<number | null>>;
 }
 
-const IncomeItem = ({ income, activeIncomeId, setActiveIncomeId }: Props) => {
+const IncomeItem = ({
+  transaction,
+  activeIncomeId,
+  setActiveIncomeId,
+}: Props) => {
   const touchStart = useRef<number | null>(null);
 
-  const isActive = activeIncomeId === income.id;
+  const isActive = activeIncomeId === transaction.id;
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     touchStart.current = e.touches[0].clientX;
@@ -27,7 +29,7 @@ const IncomeItem = ({ income, activeIncomeId, setActiveIncomeId }: Props) => {
     const difference = touchStart.current - touchEnd;
 
     if (difference > 50) {
-      setActiveIncomeId(income.id);
+      setActiveIncomeId(transaction.id);
     } else if (difference < -50) {
       setActiveIncomeId(null);
     }
@@ -35,21 +37,41 @@ const IncomeItem = ({ income, activeIncomeId, setActiveIncomeId }: Props) => {
     touchStart.current = null;
   };
 
+  const date = new Date(transaction.next_payment_date);
+
+  const formattedMonthlyDate = date.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+  });
+
+  const formattedQuarterlyDate = date.toLocaleDateString();
+  const formattedYearlyDate = date.toLocaleDateString();
+
   return (
     <div
       className="flex justify-between py-1 border-b border-white/10 group"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}>
       <div>
-        <h3 className="font-semibold">{income.name}</h3>
+        <h3 className="font-semibold">{transaction.name}</h3>
         <p className="text-gray-400 text-[14px]">
-          Every month · Day <span>1</span>
+          {transaction.recurrence_type &&
+            transaction.recurrence_type.charAt(0).toUpperCase() +
+              transaction.recurrence_type.slice(1)}{" "}
+          · Next Payment{" >"}{" "}
+          {transaction.recurrence_type === "daily" && "Tomorrow"}
+          {transaction.recurrence_type === "monthly" && formattedMonthlyDate}
+          {transaction.recurrence_type === "quarterly" &&
+            formattedQuarterlyDate}
+          {transaction.recurrence_type === "yearly" && formattedYearlyDate}
         </p>
       </div>
 
       <div className="flex">
         <div className="text-center">
-          <p className="text-green-400 font-semibold">${income.amount}</p>
+          <p className="text-green-400 font-semibold">
+            ${centsToEuros(transaction.amount)}
+          </p>
           <p className="text-[12px] py-1 px-2 rounded-full text-green-400 bg-green-400/50">
             Active
           </p>
@@ -57,7 +79,7 @@ const IncomeItem = ({ income, activeIncomeId, setActiveIncomeId }: Props) => {
 
         <div
           className={`button-cross ${isActive ? "show-cross" : ""}`}
-          onClick={() => console.log("Delete:", income.id)}>
+          onClick={() => console.log("Delete:", transaction.id)}>
           <LucideX />
         </div>
       </div>

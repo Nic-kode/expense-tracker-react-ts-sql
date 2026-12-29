@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Category } from "../types/types";
 import { eurosToCents } from "../utils/formatMoney";
+import { calculateNextPaymentDate } from "../utils/dateUtils";
 
 interface Props {
   categories: Category[] | null;
@@ -17,14 +18,10 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
     transactionDate: "",
     isRecurring: false,
     recurrenceType: "monthly",
-    nextPaymentDate: "",
   });
 
   //Date
-  const today = new Date();
-  const minDate = `${today.getFullYear()}-${String(
-    today.getMonth() + 1
-  ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const today = new Date().toISOString().split("T")[0];
 
   const updateTransaction = (
     field: keyof typeof transaction,
@@ -47,6 +44,12 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
           ...transaction,
           categoryId: Number(transaction.categoryId) || null,
           amount: eurosToCents(transaction.amount),
+          nextPaymentDate: transaction.isRecurring
+            ? calculateNextPaymentDate(
+                transaction.transactionDate,
+                transaction.recurrenceType
+              )
+            : null,
         }),
       });
 
@@ -68,7 +71,6 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
         transactionDate: "",
         isRecurring: false,
         recurrenceType: "monthly",
-        nextPaymentDate: "",
       });
 
       await fetchTransactionsData();
@@ -125,7 +127,6 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
                   updateTransaction("description", e.target.value)
                 }
                 placeholder="Description"
-                required
                 className="border border-white/10 hover:border-white/30 transition-colors outline-none focus:border-white p-2 rounded"
               />
             </div>
@@ -207,6 +208,7 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
                 onChange={(e) =>
                   updateTransaction("transactionDate", e.target.value)
                 }
+                max={today}
                 required
                 className="border border-white/10 hover:border-white/30 transition-colors outline-none focus:border-white p-2 rounded"
               />
@@ -248,24 +250,6 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
                     <option value="quarterly">Quarterly</option>
                     <option value="yearly">Yearly</option>
                   </select>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="next-payment-date" className="font-semibold">
-                    Next payment date
-                  </label>
-
-                  <input
-                    type="date"
-                    id="next-payment-date"
-                    value={transaction.nextPaymentDate}
-                    onChange={(e) =>
-                      updateTransaction("nextPaymentDate", e.target.value)
-                    }
-                    required
-                    min={minDate}
-                    className="border border-white/10 hover:border-white/30 transition-colors outline-none focus:border-white p-2 rounded"
-                  />
                 </div>
               </>
             )}

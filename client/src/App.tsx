@@ -50,7 +50,8 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    console.log(transactions);
+    // console.log(transactions);
+    console.log(categories);
   }, [transactions]);
 
   return (
@@ -77,6 +78,7 @@ const App = () => {
               <Categories
                 categories={categories}
                 fetchCategoriesData={fetchCategoriesData}
+                transactions={transactions}
               />
             }
           />

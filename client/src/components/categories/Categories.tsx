@@ -5,17 +5,33 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import CategoryItem from "./CategoryItem";
-import type { Category } from "../../types/types";
+import type { Category, Transaction } from "../../types/types";
+import { HexColorPicker } from "react-colorful";
+import IconPicker from "./IconPicker";
+import { centsToEuros } from "../../utils/formatMoney";
 
 interface Props {
   categories: Category[] | null;
   fetchCategoriesData: () => void;
+  transactions: Transaction[] | null;
 }
 
-const Categories = ({ categories, fetchCategoriesData }: Props) => {
+const Categories = ({
+  categories,
+  fetchCategoriesData,
+  transactions,
+}: Props) => {
+  const [color, setColor] = useState<string>("#ffffff");
+  const [icon, setIcon] = useState<string>("House");
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
     null
   );
+  const [selectedIncCategoryDisplay, setSelectedIncCategoryDisplay] = useState<
+    number | null
+  >(null);
+  const [selectedExpCategoryDisplay, setSelectedExpCategoryDisplay] = useState<
+    number | null
+  >(null);
   const [openCreateModal, setCreateModal] = useState<boolean>(false);
   const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
   const [openDelModal, setOpenDelModal] = useState<boolean>(false);
@@ -26,7 +42,8 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
   const [category, setCategory] = useState({
     name: "",
     type: "income",
-    color: "",
+    color: "#ffffff",
+    icon: "House",
   });
 
   const updateCategory = (field: keyof typeof category, value: string) => {
@@ -43,7 +60,11 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(category),
+        body: JSON.stringify({
+          ...category,
+          color: color,
+          icon: icon,
+        }),
       });
 
       if (!response.ok) {
@@ -55,7 +76,8 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
       setCategory({
         name: "",
         type: "income",
-        color: "",
+        color: "#ffffff",
+        icon: "House",
       });
 
       await fetchCategoriesData();
@@ -77,7 +99,11 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(category),
+        body: JSON.stringify({
+          ...category,
+          color: color,
+          icon: icon,
+        }),
       });
 
       if (!response.ok) {
@@ -89,7 +115,8 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
       setCategory({
         name: "",
         type: "income",
-        color: "",
+        color: "#ffffff",
+        icon: "House",
       });
 
       await fetchCategoriesData();
@@ -106,12 +133,28 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
     if (!oldCategory) return;
 
     setCategory({
-      name: oldCategory!.name,
-      type: oldCategory!.type,
-      color: oldCategory?.color || "",
+      name: oldCategory.name,
+      type: oldCategory.type,
+      color: oldCategory.color,
+      icon: oldCategory.icon,
     });
 
+    setColor(oldCategory.color);
+    setIcon(oldCategory.icon);
+
     setOpenUpdateModal(true);
+  };
+
+  const cancelEdit = () => {
+    setCategory({
+      name: "",
+      type: "income",
+      color: "#ffffff",
+      icon: "House",
+    });
+    setColor("#ffffff");
+    setIcon("House");
+    setOpenUpdateModal(false);
   };
 
   const handleUpdateCategory = async (e: React.FormEvent) => {
@@ -192,9 +235,15 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
             <label htmlFor="income-category">Select a category:</label>
             <select
               id="income-category"
+              value={String(selectedIncCategoryDisplay)}
+              onChange={(e) =>
+                setSelectedIncCategoryDisplay(
+                  e.target.value === "" ? null : Number(e.target.value)
+                )
+              }
               className="bg-slate-900 border border-white/10 rounded-full py-2 px-4 cursor-pointer hover:border-white/30 transition-colors outline-none focus:border-green-400">
-              <option value="" className="bg-slate-900 text-white">
-                None
+              <option value={""} className="bg-slate-900 text-white">
+                All
               </option>
               {categories?.map((category) => {
                 if (category.type !== "income") return null;
@@ -223,16 +272,41 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
 
               <tbody>
                 {/* Transaction 1 */}
-                <tr className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
-                  <td className="py-3 truncate">Rent</td>
-                  <td className="truncate">Dec 01</td>
-                  <td className="text-green-400">
-                    <span>$</span>
-                    <span className="text-xl font-semibold">2000</span>
-                  </td>
-                </tr>
+                {transactions
+                  ?.filter(
+                    (trans) =>
+                      trans.type === "income" &&
+                      (selectedIncCategoryDisplay === null ||
+                        trans.category_id === selectedIncCategoryDisplay)
+                  )
+                  .map((trans) => (
+                    <tr
+                      key={trans.id}
+                      className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
+                      <td className="py-3 truncate">{trans.name}</td>
+                      <td className="truncate">
+                        {new Date(trans.date).toLocaleDateString()}
+                      </td>
+                      <td className="text-green-400">
+                        <span>$</span>
+                        <span className="text-xl font-semibold">
+                          {centsToEuros(trans.amount)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
+            {transactions?.filter(
+              (trans) =>
+                trans.type === "income" &&
+                (selectedIncCategoryDisplay === null ||
+                  trans.category_id === selectedIncCategoryDisplay)
+            ).length === 0 && (
+              <div className="flex items-center justify-center mt-6 w-full text-gray-400">
+                No incomes for this category.
+              </div>
+            )}
           </div>
         </div>
 
@@ -275,18 +349,24 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
             <p className="tracking-wider text-gray-200">Expenses by Category</p>
           </div>
           <div className="flex items-center py-2 gap-2">
-            <label htmlFor="expenses-category">Select a category:</label>
+            <label htmlFor="income-category">Select a category:</label>
             <select
-              id="expenses-category"
-              className="bg-slate-900 border border-white/10 rounded-full py-2 px-4 cursor-pointer hover:border-white/30 transition-colors outline-none focus:border-red-400">
-              <option value="" className="bg-slate-900 text-white">
-                None
+              id="income-category"
+              value={String(selectedExpCategoryDisplay)}
+              onChange={(e) =>
+                setSelectedExpCategoryDisplay(
+                  e.target.value === "" ? null : Number(e.target.value)
+                )
+              }
+              className="bg-slate-900 border border-white/10 rounded-full py-2 px-4 cursor-pointer hover:border-white/30 transition-colors outline-none focus:border-green-400">
+              <option value={""} className="bg-slate-900 text-white">
+                All
               </option>
               {categories?.map((category) => {
                 if (category.type !== "expense") return null;
                 return (
                   <option
-                    key={`income-category-${category.id}`}
+                    key={`expense-category-${category.id}`}
                     value={category.id}
                     className="bg-slate-900 text-white">
                     {category.name}
@@ -309,27 +389,54 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
 
               <tbody>
                 {/* Transaction 1 */}
-                <tr className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
-                  <td className="py-3 truncate">Rent</td>
-                  <td className="truncate">Dec 01</td>
-                  <td className="text-red-400">
-                    <span>- $</span>
-                    <span className="text-xl font-semibold">2000</span>
-                  </td>
-                </tr>
+                {transactions
+                  ?.filter(
+                    (trans) =>
+                      trans.type === "expense" &&
+                      (selectedExpCategoryDisplay === null ||
+                        trans.category_id === selectedExpCategoryDisplay)
+                  )
+                  .map((trans) => (
+                    <tr
+                      key={trans.id}
+                      className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
+                      <td className="py-3 truncate">{trans.name}</td>
+                      <td className="truncate">
+                        {new Date(trans.date).toLocaleDateString()}
+                      </td>
+                      <td className="text-red-400">
+                        <span>- $</span>
+                        <span className="text-xl font-semibold">
+                          {centsToEuros(trans.amount)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
+            {transactions?.filter(
+              (trans) =>
+                trans.type === "expense" &&
+                (selectedExpCategoryDisplay === null ||
+                  trans.category_id === selectedExpCategoryDisplay)
+            ).length === 0 && (
+              <div className="flex items-center justify-center mt-6 w-full text-gray-400">
+                No expenses for this category.
+              </div>
+            )}
           </div>
         </div>
       </div>
       {/* Create New Category Modal */}
       <div
-        className={`bg-black/40 backdrop-blur-[2px] z-50 fixed top-0 left-0 w-screen h-screen flex items-center justify-center ${
+        className={`bg-black/40 backdrop-blur-[2px] p-4 justify-center z-50 fixed inset-0 overflow-y-auto ${
           openCreateModal ? "flex opacity-100" : "hidden opacity-0"
         } transition-opacity`}>
-        <div className="card space-y-5">
-          <div className="font-semibold text-center">Create a Category</div>
-          <form className="space-y-4" onSubmit={handleCreateCategory}>
+        <div className="my-auto">
+          <form
+            className="card bg-linear-135 from-slate-900/50 to-slate-600/25 space-y-4"
+            onSubmit={handleCreateCategory}>
+            <div className="font-semibold text-center">Create a Category</div>
             <div className="flex flex-col gap-2">
               <label htmlFor="name">Category Name</label>
               <input
@@ -358,6 +465,21 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
                 </option>
               </select>
             </div>
+
+            <div className="flex flex-col justify-center gap-2">
+              <label>Pick a color</label>
+              <HexColorPicker
+                color={color}
+                onChange={setColor}
+                className="mx-auto"
+              />
+            </div>
+
+            <div className="flex flex-col justify-center gap-2">
+              <label>Pick an icon</label>
+              <IconPicker value={icon} onChange={setIcon} />
+            </div>
+
             <div className="flex justify-between gap-2">
               <button
                 type="button"
@@ -366,7 +488,7 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
                 Cancel
               </button>
               <button type="submit" className="button-accept">
-                Accept
+                Create
               </button>
             </div>
           </form>
@@ -375,12 +497,14 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
 
       {/* UpdateModal */}
       <div
-        className={`bg-black/40 backdrop-blur-[2px] z-50 fixed top-0 left-0 w-screen h-screen flex items-center justify-center ${
+        className={`bg-black/40 backdrop-blur-[2px] p-4 justify-center z-50 fixed inset-0 overflow-y-auto ${
           openUpdateModal ? "flex opacity-100" : "hidden opacity-0"
         } transition-opacity`}>
-        <div className="card bg-linear-135 from-slate-900/50 to-slate-600/25 space-y-5">
-          <div className="font-semibold text-center">Update a Category</div>
-          <form className="space-y-4" onSubmit={handleUpdateCategory}>
+        <div className="my-auto">
+          <form
+            className="card bg-linear-135 from-slate-900/50 to-slate-600/25 space-y-4"
+            onSubmit={handleUpdateCategory}>
+            <div className="font-semibold text-center">Update a Category</div>
             <div className="flex flex-col gap-2">
               <label htmlFor="name">New Category Name</label>
               <input
@@ -408,16 +532,30 @@ const Categories = ({ categories, fetchCategoriesData }: Props) => {
                   Expense
                 </option>
               </select>
+
+              <div className="flex flex-col justify-center gap-2">
+                <label>Pick a new color</label>
+                <HexColorPicker
+                  color={color}
+                  onChange={setColor}
+                  className="mx-auto"
+                />
+              </div>
+
+              <div className="flex flex-col justify-center gap-2">
+                <label>Pick an icon</label>
+                <IconPicker value={icon} onChange={setIcon} />
+              </div>
             </div>
             <div className="flex justify-between gap-2">
               <button
                 type="button"
                 className="button-cancel"
-                onClick={() => setOpenUpdateModal(false)}>
+                onClick={cancelEdit}>
                 Cancel
               </button>
               <button type="submit" className="button-accept">
-                Accept
+                Update
               </button>
             </div>
           </form>

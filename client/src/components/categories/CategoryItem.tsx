@@ -1,10 +1,13 @@
 import { useRef } from "react";
 import { LucideSquarePen, LucideX } from "lucide-react";
+import CategoryIcon from "./CategoryIcon";
 
 interface Props {
   category: {
     id: number;
     name: string;
+    color: string | "#ffffff";
+    icon: string | "House";
   };
   activeCategoryId: number | null;
   setActiveCategoryId: React.Dispatch<React.SetStateAction<number | null>>;
@@ -49,8 +52,15 @@ const CategoryItem = ({
       className="flex justify-between border-b border-white/10 group"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}>
-      <div className="py-4">
-        <h3 className="font-semibold">{category.name}</h3>
+      <div className="py-4 flex gap-2">
+        <div
+          className="flex items-center justify-center shrink-0"
+          style={{ color: category.color }}>
+          <CategoryIcon name={category.icon} />
+        </div>
+        <h3 className="font-semibold" style={{ color: category.color }}>
+          {category.name}
+        </h3>
       </div>
 
       <div className="flex">

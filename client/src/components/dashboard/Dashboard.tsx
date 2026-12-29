@@ -20,6 +20,22 @@ interface Props {
 
 const Dashboard = ({ transactions }: Props) => {
   const [isSelectedAllTime, setIsSelectedAllTime] = useState<boolean>(false);
+  const totalIncome = transactions
+    ?.filter((trans) => trans.type === "income")
+    .reduce((acc, trans) => {
+      return acc + trans.amount;
+    }, 0);
+
+  const totalExpenses = transactions
+    ?.filter((trans) => trans.type === "expense")
+    .reduce((acc, trans) => {
+      return acc + trans.amount;
+    }, 0);
+
+  const totalSavings = totalIncome - totalExpenses;
+
+  const totalSavingsRate = (totalSavings * 100) / totalIncome;
+
   return (
     <div className="flex flex-col">
       {/* Top */}
@@ -72,7 +88,7 @@ const Dashboard = ({ transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Total Income</p>
           <p className="font-semibold text-xl">
-            $<span className="text-2xl">3000</span>
+            $<span className="text-2xl">{centsToEuros(totalIncome)}</span>
           </p>
         </div>
 
@@ -83,7 +99,16 @@ const Dashboard = ({ transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Total Expenses</p>
           <p className="font-semibold text-xl text-gray-300">
-            $<span className="text-2xl">1000</span>
+            {totalExpenses > 0 ? (
+              <>
+                -$
+                <span className="text-2xl">{centsToEuros(totalExpenses)}</span>
+              </>
+            ) : (
+              <>
+                $<span className="text-2xl">{totalExpenses}</span>
+              </>
+            )}
           </p>
         </div>
 
@@ -93,9 +118,25 @@ const Dashboard = ({ transactions }: Props) => {
             <LucidePiggyBank />
           </div>
           <p className="tracking-wider text-gray-400">Net Savings</p>
-          <p className="font-semibold text-xl text-green-400">
-            $<span className="text-2xl 0">1000</span>
-          </p>
+          {totalSavings !== 0 ? (
+            totalSavings > 0 ? (
+              <p className="font-semibold text-xl text-green-400">
+                $
+                <span className="text-2xl 0">{centsToEuros(totalSavings)}</span>
+              </p>
+            ) : (
+              <p className="font-semibold text-xl text-red-400">
+                -$
+                <span className="text-2xl 0">
+                  {centsToEuros(Math.abs(totalSavings))}
+                </span>
+              </p>
+            )
+          ) : (
+            <p className="font-semibold text-xl text-gray-300">
+              $<span className="text-2xl 0">{totalSavings}</span>
+            </p>
+          )}
         </div>
 
         {/* Savings rate */}
@@ -105,7 +146,7 @@ const Dashboard = ({ transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Savings rate</p>
           <p className="font-semibold text-xl text-gray-300">
-            <span className="text-2xl">66.6</span>%
+            <span className="text-2xl">{totalSavingsRate}</span>%
           </p>
         </div>
 
@@ -184,19 +225,20 @@ const Dashboard = ({ transactions }: Props) => {
                       {transaction.description}
                     </td>
                     <td
-                      className={`text-white ${
+                      className={` ${
                         transaction.type === "income"
                           ? "text-green-400"
                           : "text-red-400"
                       }`}>
-                      <span className="text-xl font-semibold">
-                        {centsToEuros(transaction.amount)}
-                      </span>
+                      {" "}
                       {transaction.type === "income" ? (
                         <span>$</span>
                       ) : (
                         <span>- $</span>
                       )}
+                      <span className="text-xl font-semibold">
+                        {centsToEuros(transaction.amount)}
+                      </span>
                     </td>
                   </tr>
                 ))}

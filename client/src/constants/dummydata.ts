@@ -16,7 +16,7 @@ const monthLabels = [
   "December",
 ];
 
-const colorList = [
+export const colorList = [
   "#9113a4",
   "#2f6690",
   "#4daa57",

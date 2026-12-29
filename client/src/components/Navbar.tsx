@@ -16,7 +16,7 @@ const Navbar = () => {
       {/* Big Screens */}
       <nav className="hidden lg:block sticky top-0 h-screen space-y-4 p-3 bg-black/20 border-r border-white/10">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-wider bg-linear-90 from-blue-400 to-blue-200 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold tracking-wider bg-linear-90 from-blue-400 to-blue-200 bg-clip-text text-transparent whitespace-nowrap">
             Expense Tracker
           </h1>
           <p className="text-sm text-gray-400">Manage your finances</p>
@@ -82,7 +82,7 @@ const Navbar = () => {
             to={"/add-transaction"}
             className={({ isActive }) =>
               `flex items-center p-4 gap-2 font-semibold border rounded-xl
-            transition-all duration-300 ease-in-out
+            transition-all duration-300 ease-in-out whitespace-nowrap
             ${
               isActive
                 ? "selected text-white border-blue-400/20 bg-blue-500/10"

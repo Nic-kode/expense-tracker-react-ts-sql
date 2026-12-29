@@ -20,7 +20,6 @@ router.get("/", (_req: Request, res: Response) => {
 });
 
 // POST transaction
-// POST transaction
 router.post("/", (req: Request<{}, {}, CreateTransaction>, res: Response) => {
   try {
     const {

@@ -10,12 +10,12 @@ import {
   LucideWallet,
 } from "lucide-react";
 import { ExpensesLineChart } from "./ExpensesLineChart";
-import { expensesSource } from "../../constants/dummydata";
 import { ExpensesSourcesDonut } from "./ExpensesSourcesDonut";
 import ExpenseItem from "./ExpenseItem";
 import { useState } from "react";
 import { centsToEuros } from "../../utils/formatMoney";
 import type { Category, Transaction } from "../../types/types";
+import CategoryIcon from "../categories/CategoryIcon";
 
 interface Props {
   categories: Category[] | null;
@@ -25,18 +25,35 @@ interface Props {
 const Expenses = ({ categories, transactions }: Props) => {
   const [openDelModal, setOpenDelModal] = useState<boolean>(false);
   const [activeExpenseId, setActiveExpenseId] = useState<number | null>(null);
-  const totalExpenses = Array.from(expensesSource.values()).reduce(
-    (acc, val) => {
-      return acc + val;
-    },
-    0
+
+  const filteredRecurringTransactions = transactions?.filter(
+    (transaction) => transaction.type === "expense" && transaction.is_recurring
   );
 
-  const expenses = [
-    { id: 1, name: "Food", amount: 400 },
-    { id: 2, name: "Rent", amount: 800 },
-    { id: 3, name: "Subscriptions", amount: 50 },
-  ];
+  const totalRecurringAmount =
+    filteredRecurringTransactions?.reduce((acc, trans) => {
+      return acc + trans.amount;
+    }, 0) ?? 0;
+
+  const currentDate = new Date();
+
+  const totalExpensesMonth =
+    transactions
+      ?.filter((trans) => {
+        const transactionDate = new Date(trans.date);
+
+        return (
+          trans.type === "expense" &&
+          transactionDate.getMonth() === currentDate.getMonth() &&
+          transactionDate.getFullYear() === currentDate.getFullYear()
+        );
+      })
+      .reduce((acc, trans) => acc + trans.amount, 0) ?? 0;
+
+  const nextTransaction = transactions
+    ?.filter((trans) => trans.type === "expense" && trans.is_recurring)
+    ?.filter((trans) => new Date(trans.next_payment_date) >= new Date())
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
 
   return (
     <div className="flex flex-col">
@@ -52,7 +69,8 @@ const Expenses = ({ categories, transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Total Expenses</p>
           <p className="font-semibold text-xl text-red-400">
-            - $<span className="text-2xl">1000</span>
+            - $
+            <span className="text-2xl">{centsToEuros(totalExpensesMonth)}</span>
           </p>
           <p className="text-gray-400 text-[13px]">This month</p>
         </div>
@@ -64,7 +82,7 @@ const Expenses = ({ categories, transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Monthly Average</p>
           <p className="font-semibold text-xl text-gray-300">
-            - $<span className="text-2xl">1200</span>
+            $<span className="text-2xl">0</span>
           </p>
           <p className="text-gray-400 text-[13px]">Last 6 months</p>
         </div>
@@ -75,10 +93,21 @@ const Expenses = ({ categories, transactions }: Props) => {
             <LucideCalendarDays />
           </div>
           <p className="tracking-wider text-gray-400">Next Expense</p>
-          <p className="font-semibold text-xl text-gray-300">
-            - $<span className="text-2xl">1500</span>
-          </p>
-          <p className="text-gray-400 text-[13px]">Expected</p>
+          {nextTransaction ? (
+            <>
+              <p className="font-semibold text-xl text-gray-300">
+                $
+                <span className="text-2xl">
+                  {centsToEuros(nextTransaction?.amount)}
+                </span>
+              </p>
+              <p className="text-gray-400 text-[13px]">Expected</p>
+            </>
+          ) : (
+            <div>
+              <p className="text-gray-400 text-[13px]">No expenses yet.</p>
+            </div>
+          )}
         </div>
 
         {/* Expenses sources */}
@@ -88,7 +117,13 @@ const Expenses = ({ categories, transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Recurring Expenses</p>
           <p className="font-semibold text-xl text-gray-300">
-            <span className="text-2xl">2</span>
+            <span className="text-2xl">
+              {
+                transactions?.filter(
+                  (trans) => trans.is_recurring && trans.type === "expense"
+                ).length
+              }
+            </span>
           </p>
           <p className="text-gray-400 text-[13px]">Active</p>
         </div>
@@ -117,26 +152,32 @@ const Expenses = ({ categories, transactions }: Props) => {
             </p>
           </div>
           <div className="flex gap-2 flex-col sm:flex-row min-w-0">
-            <ExpensesSourcesDonut />
+            <ExpensesSourcesDonut transactions={transactions} />
             <div className="flex-1 space-y-2 ">
               <h2 className="font-semibold underline underline-offset-6">
                 Expenses Ranking
               </h2>
               <div className="overflow-y-auto space-y-3 max-h-[400px]">
-                {Array.from(expensesSource.entries()).map(([key, value]) => (
-                  <div className="space-y-1" key={`income-${key}`}>
-                    <div className="flex justify-between">
-                      <div>{key}</div>
-                      <div>{value}$</div>
+                {filteredRecurringTransactions
+                  ?.toSorted((a, b) => b.amount - a.amount)
+                  .map((trans) => (
+                    <div className="space-y-1" key={`income-${trans.id}`}>
+                      <div className="flex justify-between">
+                        <div>{trans.name}</div>
+                        <div>{centsToEuros(trans.amount)}$</div>
+                      </div>
+                      <div className="bg-gray-700 h-2 rounded overflow-hidden">
+                        <div
+                          className="h-full rounded bg-red-400"
+                          style={{
+                            width: `${
+                              (trans.amount * 100) / totalRecurringAmount
+                            }%`,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="bg-gray-700 h-2 rounded">
-                      <div
-                        className="h-full rounded bg-red-400"
-                        style={{ width: `${(value * 100) / totalExpenses}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
           </div>
@@ -173,18 +214,29 @@ const Expenses = ({ categories, transactions }: Props) => {
                 {transactions
                   ?.filter((transaction) => transaction.type === "expense")
                   .map((transaction) => {
-                    const categoryName = categories?.find(
+                    const category = categories?.find(
                       (category) => category.id === transaction.category_id
-                    )?.name;
+                    );
                     return (
                       <tr
                         key={transaction.id}
                         className="bg-linear-90 from-slate-900/50 to-slate-950/30 text-center border-b border-white/10">
                         <td className="py-3 truncate">{transaction.name}</td>
-                        <td className="truncate">
-                          {categoryName ? categoryName : "None"}
+                        <td
+                          className="truncate"
+                          style={{ color: category?.color ?? "white" }}>
+                          <div className="flex items-center justify-center gap-2">
+                            {category && <CategoryIcon name={category?.icon} />}
+                            {category?.name ? (
+                              category.name
+                            ) : (
+                              <p className="text-gray-400">None</p>
+                            )}
+                          </div>
                         </td>
-                        <td className="truncate">{transaction.date}</td>
+                        <td className="truncate">
+                          {new Date(transaction.date).toLocaleDateString()}
+                        </td>
                         <td className="text-red-400">
                           <span>- $</span>
                           <span className="text-xl font-semibold">
@@ -211,16 +263,27 @@ const Expenses = ({ categories, transactions }: Props) => {
           </div>
 
           <div className="max-h-120 overflow-auto">
-            {/* Expenses - 2 */}
-            {expenses.map((expense) => (
-              <ExpenseItem
-                key={expense.id}
-                expense={expense}
-                activeExpenseId={activeExpenseId}
-                setActiveExpenseId={setActiveExpenseId}
-                setOpenDelModal={setOpenDelModal}
-              />
-            ))}
+            {transactions?.filter(
+              (transaction) =>
+                transaction.type === "expense" && transaction.is_recurring
+            ).length === 0 && (
+              <div className="text-center p-2 mt-2 text-gray-400">
+                No transactions yet.
+              </div>
+            )}
+            {transactions
+              ?.filter(
+                (transaction) =>
+                  transaction.type === "expense" && transaction.is_recurring
+              )
+              .map((transaction) => (
+                <ExpenseItem
+                  key={transaction.id}
+                  transaction={transaction}
+                  activeExpenseId={activeExpenseId}
+                  setActiveExpenseId={setActiveExpenseId}
+                />
+              ))}
           </div>
         </div>
 
