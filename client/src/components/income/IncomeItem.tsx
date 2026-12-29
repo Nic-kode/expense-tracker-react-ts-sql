@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { LucideX, Trash } from "lucide-react";
+import { LucideX } from "lucide-react";
 import type { Transaction } from "../../types/types";
 import { centsToEuros } from "../../utils/formatMoney";
 
@@ -37,7 +37,7 @@ const IncomeItem = ({
     touchStart.current = null;
   };
 
-  const date = new Date(transaction.next_payment_date);
+  const date = new Date(transaction.next_payment_date ?? "");
 
   const formattedMonthlyDate = date.toLocaleDateString("en-GB", {
     weekday: "short",

@@ -32,9 +32,9 @@ const Dashboard = ({ transactions }: Props) => {
       return acc + trans.amount;
     }, 0);
 
-  const totalSavings = totalIncome - totalExpenses;
+  const totalSavings = (totalIncome ?? 0) - (totalExpenses ?? 0);
 
-  const totalSavingsRate = (totalSavings * 100) / totalIncome;
+  const totalSavingsRate = (totalSavings * 100) / (totalIncome ?? 0);
 
   return (
     <div className="flex flex-col">
@@ -88,7 +88,7 @@ const Dashboard = ({ transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Total Income</p>
           <p className="font-semibold text-xl">
-            $<span className="text-2xl">{centsToEuros(totalIncome)}</span>
+            $<span className="text-2xl">{centsToEuros(totalIncome ?? 0)}</span>
           </p>
         </div>
 
@@ -99,10 +99,12 @@ const Dashboard = ({ transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Total Expenses</p>
           <p className="font-semibold text-xl text-gray-300">
-            {totalExpenses > 0 ? (
+            {totalExpenses ?? 0 > 0 ? (
               <>
                 -$
-                <span className="text-2xl">{centsToEuros(totalExpenses)}</span>
+                <span className="text-2xl">
+                  {centsToEuros(totalExpenses ?? 0)}
+                </span>
               </>
             ) : (
               <>
@@ -146,7 +148,7 @@ const Dashboard = ({ transactions }: Props) => {
           </div>
           <p className="tracking-wider text-gray-400">Savings rate</p>
           <p className="font-semibold text-xl text-gray-300">
-            <span className="text-2xl">{totalSavingsRate}</span>%
+            <span className="text-2xl">{totalSavingsRate.toFixed(2)}</span>%
           </p>
         </div>
 

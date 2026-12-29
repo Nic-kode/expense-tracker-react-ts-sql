@@ -51,8 +51,16 @@ const Income = ({ categories, transactions }: Props) => {
 
   const nextTransaction = transactions
     ?.filter((trans) => trans.type === "income" && trans.is_recurring)
-    ?.filter((trans) => new Date(trans.next_payment_date) >= new Date())
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
+    ?.filter(
+      (trans) =>
+        trans.next_payment_date !== null &&
+        new Date(trans.next_payment_date) >= new Date()
+    )
+    .sort(
+      (a, b) =>
+        new Date(a.next_payment_date!).getTime() -
+        new Date(b.next_payment_date!).getTime()
+    )[0];
 
   return (
     <div className="flex flex-col">
@@ -281,6 +289,11 @@ const Income = ({ categories, transactions }: Props) => {
               ?.filter(
                 (transaction) =>
                   transaction.type === "income" && transaction.is_recurring
+              )
+              .sort(
+                (a, b) =>
+                  new Date(a.next_payment_date ?? 0).getTime() -
+                  new Date(b.next_payment_date ?? 0).getTime()
               )
               .map((transaction) => (
                 <IncomeItem

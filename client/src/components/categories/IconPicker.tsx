@@ -13,7 +13,7 @@ const IconPicker = ({ value, onChange }: Props) => {
           key={name}
           type="button"
           onClick={() => onChange(name)}
-          className={`p-3 rounded-lg border ${
+          className={`p-3 rounded-lg border flex items-center justify-center transition-colors ${
             value === name ? "border-blue-500 bg-blue-500/10" : ""
           }`}>
           <Icon size={22} />

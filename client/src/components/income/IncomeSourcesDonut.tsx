@@ -34,7 +34,7 @@ export const IncomeSourcesDonut = ({ transactions }: Props) => {
     datasets: [
       {
         label: "Money",
-        data: filteredTransactions?.map((trans) => trans.amount),
+        data: filteredTransactions?.map((trans) => trans.amount) ?? [],
         backgroundColor: filteredTransactions?.map(
           (_, index) => colorList[index % colorList.length]
         ),
@@ -88,7 +88,7 @@ export const IncomeSourcesDonut = ({ transactions }: Props) => {
         key={totalAmount}
         options={options}
         data={incomeSourcesDonutData}
-        plugins={[centerTextPlugin(totalAmount)]}
+        plugins={[centerTextPlugin(totalAmount ?? 0)]}
       />
     </div>
   );

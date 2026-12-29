@@ -9,12 +9,6 @@ export const centsToEuros = (cents: number): string => {
     maximumFractionDigits: 2,
   });
 };
-
-export const removeDotsEuros = (euros: string): number => {
-  const splitted = euros.split(".");
-  return Number(splitted[0] + splitted[2]);
-};
-
 // "20,05" -> 2005
 // "20" -> 2000
 export const eurosToCents = (euros: string | number): number => {

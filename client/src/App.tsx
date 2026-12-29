@@ -45,14 +45,17 @@ const App = () => {
   };
 
   useEffect(() => {
-    fetchTransactionsData();
-    fetchCategoriesData();
+    const fetchData = async () => {
+      await Promise.all([fetchTransactionsData(), fetchCategoriesData()]);
+    };
+
+    fetchData();
   }, []);
 
-  useEffect(() => {
-    // console.log(transactions);
-    console.log(categories);
-  }, [transactions]);
+  // useEffect(() => {
+  //   // console.log(transactions);
+  //   // console.log(categories);
+  // }, [categories]);
 
   return (
     <div className="font-inter min-h-screen flex bg-linear-135 from-slate-950 to-slate-900 text-gray-300">
