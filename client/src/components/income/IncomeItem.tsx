@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { LucideX } from "lucide-react";
+import { LucideSquarePen, LucideX } from "lucide-react";
 import type { Transaction } from "../../types/types";
 import { centsToEuros } from "../../utils/formatMoney";
 
@@ -7,12 +7,20 @@ interface Props {
   transaction: Transaction;
   activeIncomeId: number | null;
   setActiveIncomeId: React.Dispatch<React.SetStateAction<number | null>>;
+  startEdit: (transaction: Transaction) => void;
+  setSelectedTransaction: React.Dispatch<
+    React.SetStateAction<Transaction | null>
+  >;
+  setOpenDelModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const IncomeItem = ({
   transaction,
   activeIncomeId,
   setActiveIncomeId,
+  startEdit,
+  setSelectedTransaction,
+  setOpenDelModal,
 }: Props) => {
   const touchStart = useRef<number | null>(null);
 
@@ -39,7 +47,14 @@ const IncomeItem = ({
 
   const date = new Date(transaction.next_payment_date ?? "");
 
+  const formattedWeeklyDate = date.toLocaleDateString("en-GB", {
+    month: "short",
+    weekday: "short",
+    day: "numeric",
+  });
+
   const formattedMonthlyDate = date.toLocaleDateString("en-GB", {
+    month: "short",
     weekday: "short",
     day: "numeric",
   });
@@ -49,7 +64,7 @@ const IncomeItem = ({
 
   return (
     <div
-      className="flex justify-between py-1 border-b border-white/10 group"
+      className="relative flex justify-between py-1 border-b border-white/10 group"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}>
       <div>
@@ -60,6 +75,7 @@ const IncomeItem = ({
               transaction.recurrence_type.slice(1)}{" "}
           · Next Payment{" >"}{" "}
           {transaction.recurrence_type === "daily" && "Tomorrow"}
+          {transaction.recurrence_type === "weekly" && formattedWeeklyDate}
           {transaction.recurrence_type === "monthly" && formattedMonthlyDate}
           {transaction.recurrence_type === "quarterly" &&
             formattedQuarterlyDate}
@@ -76,10 +92,20 @@ const IncomeItem = ({
             Active
           </p>
         </div>
-
+      </div>
+      {/* Controls */}
+      <div className="absolute flex inset-y-0 right-0">
+        <div
+          className={`button-edit ml-0 ${isActive ? "show-edit" : ""}`}
+          onClick={() => startEdit(transaction)}>
+          <LucideSquarePen />
+        </div>
         <div
           className={`button-cross ${isActive ? "show-cross" : ""}`}
-          onClick={() => console.log("Delete:", transaction.id)}>
+          onClick={() => {
+            setSelectedTransaction(transaction);
+            setOpenDelModal(true);
+          }}>
           <LucideX />
         </div>
       </div>

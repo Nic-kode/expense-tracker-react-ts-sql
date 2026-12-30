@@ -66,13 +66,21 @@ const App = () => {
           <Route
             path="/income"
             element={
-              <Income categories={categories} transactions={transactions} />
+              <Income
+                categories={categories}
+                transactions={transactions}
+                fetchTransactionsData={fetchTransactionsData}
+              />
             }
           />
           <Route
             path="/expenses"
             element={
-              <Expenses categories={categories} transactions={transactions} />
+              <Expenses
+                categories={categories}
+                transactions={transactions}
+                fetchTransactionsData={fetchTransactionsData}
+              />
             }
           />
           <Route

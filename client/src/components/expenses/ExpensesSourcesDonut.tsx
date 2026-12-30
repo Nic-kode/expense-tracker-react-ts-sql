@@ -35,7 +35,7 @@ export const ExpensesSourcesDonut = ({ transactions }: Props) => {
     datasets: [
       {
         label: "Money",
-        data: filteredTransactions?.map((trans) => centsToEuros(trans.amount)),
+        data: filteredTransactions?.map((trans) => trans.amount) ?? [],
         backgroundColor: filteredTransactions?.map(
           (_, index) => colorList[index % colorList.length]
         ),
@@ -53,6 +53,9 @@ export const ExpensesSourcesDonut = ({ transactions }: Props) => {
           family: "Inter",
           weight: "bold",
           size: 12,
+        },
+        formatter: (value: number) => {
+          return `$${centsToEuros(value)}`;
         },
       },
       legend: {
@@ -101,7 +104,7 @@ const centerTextPlugin = (totalAmount: number) => ({
 
     ctx.font = "bold 20px Inter";
     ctx.fillStyle = "#f55b58";
-    ctx.fillText(`- ${centsToEuros(totalAmount)}€`, x, y);
+    ctx.fillText(`- $${centsToEuros(totalAmount)}`, x, y);
 
     ctx.restore();
   },

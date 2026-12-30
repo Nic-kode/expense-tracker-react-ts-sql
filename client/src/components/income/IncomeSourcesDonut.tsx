@@ -27,8 +27,6 @@ export const IncomeSourcesDonut = ({ transactions }: Props) => {
     return acc + trans.amount;
   }, 0);
 
-  console.log("total", totalAmount);
-
   const incomeSourcesDonutData: ChartData<"doughnut", number[], string> = {
     labels: filteredTransactions?.map((trans) => trans.name),
     datasets: [
@@ -54,14 +52,14 @@ export const IncomeSourcesDonut = ({ transactions }: Props) => {
           size: 12,
         },
         formatter: (value: number) => {
-          return `${centsToEuros(value)} €`;
+          return `$${centsToEuros(value)}`;
         },
       },
       tooltip: {
         callbacks: {
           label: (context) => {
             const value = context.raw as number;
-            return ` ${centsToEuros(value)} €`;
+            return ` $${centsToEuros(value)}`;
           },
         },
       },
@@ -111,7 +109,7 @@ const centerTextPlugin = (totalAmount: number) => ({
 
     ctx.font = "bold 20px Inter";
     ctx.fillStyle = "#4ede7e";
-    ctx.fillText(`${centsToEuros(totalAmount)}€`, x, y);
+    ctx.fillText(`$${centsToEuros(totalAmount)}`, x, y);
 
     ctx.restore();
   },
