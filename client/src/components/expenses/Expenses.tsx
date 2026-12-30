@@ -373,36 +373,42 @@ const Expenses = ({
               Expenses Sources
             </p>
           </div>
-          <div className="flex gap-2 flex-col sm:flex-row min-w-0">
-            <ExpensesSourcesDonut transactions={transactions} />
-            <div className="flex-1 space-y-2 ">
-              <h2 className="font-semibold underline underline-offset-6">
-                Expenses Ranking
-              </h2>
-              <div className="overflow-y-auto space-y-3 max-h-[400px]">
-                {filteredRecurringTransactions
-                  ?.toSorted((a, b) => b.amount - a.amount)
-                  .map((trans) => (
-                    <div className="space-y-1" key={`income-${trans.id}`}>
-                      <div className="flex justify-between">
-                        <div>{trans.name}</div>
-                        <div>{centsToEuros(trans.amount)}$</div>
+          {filteredRecurringTransactions?.length === 0 ? (
+            <div className="text-center p-2 mt-2 text-gray-400">
+              No transactions yet.
+            </div>
+          ) : (
+            <div className="flex gap-2 flex-col sm:flex-row min-w-0">
+              <ExpensesSourcesDonut transactions={transactions} />
+              <div className="flex-1 space-y-2 ">
+                <h2 className="font-semibold underline underline-offset-6">
+                  Expenses Ranking
+                </h2>
+                <div className="overflow-y-auto space-y-3 max-h-[400px]">
+                  {filteredRecurringTransactions
+                    ?.toSorted((a, b) => b.amount - a.amount)
+                    .map((trans) => (
+                      <div className="space-y-1" key={`income-${trans.id}`}>
+                        <div className="flex justify-between">
+                          <div>{trans.name}</div>
+                          <div>{centsToEuros(trans.amount)}$</div>
+                        </div>
+                        <div className="bg-gray-700 h-2 rounded overflow-hidden">
+                          <div
+                            className="h-full rounded bg-red-400"
+                            style={{
+                              width: `${
+                                (trans.amount * 100) / totalRecurringAmount
+                              }%`,
+                            }}
+                          />
+                        </div>
                       </div>
-                      <div className="bg-gray-700 h-2 rounded overflow-hidden">
-                        <div
-                          className="h-full rounded bg-red-400"
-                          style={{
-                            width: `${
-                              (trans.amount * 100) / totalRecurringAmount
-                            }%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Expenses History */}
@@ -454,6 +460,12 @@ const Expenses = ({
                   })}
               </tbody>
             </table>
+            {transactions?.filter((trans) => trans.type === "expense")
+              .length === 0 && (
+              <div className="text-center p-2 mt-2 text-gray-400">
+                No transactions yet.
+              </div>
+            )}
           </div>
         </div>
 

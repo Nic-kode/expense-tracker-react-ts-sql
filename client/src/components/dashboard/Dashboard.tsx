@@ -294,6 +294,11 @@ const Dashboard = ({ transactions, categories }: Props) => {
                 ))}
               </tbody>
             </table>
+            {transactions?.length === 0 && (
+              <div className="text-center p-2 mt-2 text-gray-400">
+                No transactions yet.
+              </div>
+            )}
           </div>
         </div>
       </div>
