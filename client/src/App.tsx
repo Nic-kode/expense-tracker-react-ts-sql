@@ -62,7 +62,12 @@ const App = () => {
       <Navbar />
       <div className="h-full w-full p-4 pb-30 lg:pb-4">
         <Routes>
-          <Route path="/" element={<Dashboard transactions={transactions} />} />
+          <Route
+            path="/"
+            element={
+              <Dashboard transactions={transactions} categories={categories} />
+            }
+          />
           <Route
             path="/income"
             element={

@@ -1,5 +1,4 @@
 import {
-  LucideCalculator,
   LucideChartPie,
   LucideChevronLeft,
   LucideChevronRight,
@@ -10,15 +9,16 @@ import {
   LucideTrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import { PieChart } from "./PieChart";
-import type { Transaction } from "../../types/types";
+import { SpendingPieChart } from "./SpendingPieChart";
+import type { Category, Transaction } from "../../types/types";
 import { centsToEuros } from "../../utils/formatMoney";
 
 interface Props {
   transactions: Transaction[] | null;
+  categories: Category[] | null;
 }
 
-const Dashboard = ({ transactions }: Props) => {
+const Dashboard = ({ transactions, categories }: Props) => {
   const [isSelectedAllTime, setIsSelectedAllTime] = useState(false);
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
@@ -210,12 +210,15 @@ const Dashboard = ({ transactions }: Props) => {
             </p>
           </div>
           <div className="">
-            <PieChart />
+            <SpendingPieChart
+              transactions={transactions}
+              categories={categories}
+            />
           </div>
         </div>
 
         {/* Budgets */}
-        <div className="[grid-area:f] card space-y-2">
+        {/* <div className="[grid-area:f] card space-y-2">
           <div className="flex items-center gap-2">
             <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
               <LucideCalculator />
@@ -224,9 +227,7 @@ const Dashboard = ({ transactions }: Props) => {
               Budgets
             </p>
           </div>
-          {/* Budgets-container */}
           <div className="overflow-y-auto space-y-3">
-            {/* Budget -1 */}
             <div className="space-y-1">
               <div className="flex justify-between">
                 <div>This is a budget</div>
@@ -237,7 +238,7 @@ const Dashboard = ({ transactions }: Props) => {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Recent Transactions */}
         <div className="[grid-area:g] card p-0 space-y-2">

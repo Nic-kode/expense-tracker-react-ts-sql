@@ -4,7 +4,6 @@ import {
   LucideCalendarSync,
   LucideChartLine,
   LucideClipboardClock,
-  LucideGoal,
   LucideHandCoins,
   LucideTrendingUp,
   LucideWallet,
@@ -147,6 +146,7 @@ const Expenses = ({
   };
 
   const cancelEdit = () => {
+    setActiveExpenseId(null);
     setOpenUpdateModal(false);
     setTransaction({
       id: "",
@@ -502,7 +502,7 @@ const Expenses = ({
         </div>
 
         {/* Monthly Expenses Goal */}
-        <div className="[grid-area:i] card flex flex-col gap-2 justify-between ">
+        {/* <div className="[grid-area:i] card flex flex-col gap-2 justify-between ">
           <div className="flex items-center gap-2">
             <div className="bg-slate-500/15 p-3 text-slate-300 rounded-xl w-fit">
               <LucideGoal />
@@ -522,7 +522,7 @@ const Expenses = ({
               75% of your monthly target
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* UpdateModalRecurring */}
@@ -699,6 +699,7 @@ const Expenses = ({
             <button
               className="button-cancel"
               onClick={() => {
+                setActiveExpenseId(null);
                 setOpenDelModal(false);
                 setSelectedTransaction(null);
               }}>

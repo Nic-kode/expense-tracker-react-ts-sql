@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Category } from "../types/types";
 import { eurosToCents } from "../utils/formatMoney";
 import { calculateNextPaymentDate } from "../utils/dateUtils";
@@ -9,6 +9,7 @@ interface Props {
 }
 
 const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
+  const [showSuccess, setShowSuccess] = useState<boolean>(false);
   const [transaction, setTransaction] = useState({
     name: "",
     description: "",
@@ -73,6 +74,8 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
         recurrenceType: "monthly",
       });
 
+      setShowSuccess(true);
+
       await fetchTransactionsData();
     } catch (error) {
       console.error("Something went wrong creating a transaction: ", error);
@@ -84,6 +87,14 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
 
     await createTransaction();
   };
+
+  useEffect(() => {
+    if (showSuccess) {
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 3000);
+    }
+  }, [showSuccess]);
 
   return (
     <div className="flex justify-center min-h-screen items-center">
@@ -254,8 +265,11 @@ const AddTransaction = ({ categories, fetchTransactionsData }: Props) => {
               </>
             )}
 
-            <button type="submit" className="bg-blue-400/50 py-2 px-4 w-full">
-              Create Transaction
+            <button
+              type="submit"
+              disabled={showSuccess}
+              className="bg-blue-400/50 py-2 px-4 w-full hover:bg-blue-400 transition-colors">
+              {showSuccess ? "Created Successfully!" : "Create Transaction"}
             </button>
           </form>
         </div>
